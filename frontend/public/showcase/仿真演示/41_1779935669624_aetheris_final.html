@@ -1,0 +1,3343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>未来AI量子操作系统 v9.4.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<style>
+:root{
+  --c:#00f2ff;--cd:rgba(0,242,255,0.13);--cg:0 0 20px rgba(0,242,255,0.6);
+  --g:#00ffaa;--p:#ff44aa;--y:#ffd000;--o:#ff7700;
+  --bg:#03050d;--bg2:#070c18;
+  --txt:#cce0f5;--dim:rgba(200,220,245,0.36);
+  --bdr:rgba(0,242,255,0.09);--gl:rgba(0,30,60,0.25);--gl2:rgba(4,8,20,0.85);
+  --neon-border:rgba(0,242,255,0.18);
+  --card-bg:linear-gradient(135deg,rgba(0,20,40,0.7) 0%,rgba(0,8,20,0.85) 100%);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;overflow:hidden;cursor:crosshair}
+::selection{background:rgba(0,242,255,0.25)}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--cd);border-radius:2px}
+button{cursor:pointer;border:none;outline:none;background:none;color:inherit;font:inherit}
+
+/* ── BG ── */
+#bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 50%,rgba(0,60,120,0.14) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 20% 80%,rgba(0,100,200,0.06) 0%,transparent 50%),
+    radial-gradient(ellipse 30% 30% at 80% 20%,rgba(0,180,255,0.05) 0%,transparent 50%),
+    linear-gradient(rgba(0,242,255,0.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,242,255,0.035) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,100% 100%,44px 44px,44px 44px;
+  animation:gridDrift 90s linear infinite}
+@keyframes gridDrift{to{background-position:0 0,0 0,0 0,0 44px,44px 0}}
+/* Edge vignette */
+#bg-grid::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 110% 110% at 50% 50%,transparent 50%,rgba(3,5,13,0.7) 100%)}
+#scanlines{position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);opacity:.5}
+
+/* ══════════════════════ BOOT ══════════════════════ */
+#boot{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace}
+#boot-hex{position:absolute;inset:0;overflow:hidden;pointer-events:none;font-size:11px;color:rgba(0,242,255,0.04);line-height:1.6;word-break:break-all;padding:10px}
+.boot-logo{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;color:var(--c);letter-spacing:10px;text-transform:uppercase;filter:drop-shadow(0 0 25px rgba(0,242,255,0.9)) drop-shadow(0 0 50px rgba(0,200,255,0.4));margin-bottom:4px;opacity:0;animation:bFadeIn .6s .3s ease both;text-align:center}
+.boot-sub{font-size:10px;letter-spacing:7px;color:var(--dim);opacity:0;animation:bFadeIn .4s .8s ease both;margin-bottom:24px;text-align:center}
+.boot-bar-w{width:340px;margin-bottom:20px;opacity:0;animation:bFadeIn .4s 1.1s ease both}
+.boot-bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:2px;margin-bottom:6px}
+.boot-bar-t{width:100%;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.boot-bar-f{height:100%;width:0%;
+  background:linear-gradient(90deg,var(--c),var(--g));
+  box-shadow:0 0 12px var(--c),0 0 25px rgba(0,242,255,0.3);
+  border-radius:2px;transition:width 1.6s cubic-bezier(.4,0,.2,1)}
+.boot-lines{width:400px;font-size:11px;letter-spacing:1px;line-height:2.1;color:rgba(0,255,170,0.85);
+  padding:0 8px}
+.boot-ln{opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .2s}
+.boot-ln.show{opacity:1;transform:none}
+@keyframes bFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#boot.out{animation:bootOut .6s ease both}
+@keyframes bootOut{to{opacity:0;pointer-events:none}}
+
+/* ── SCI-FI FACE SCAN ── */
+#face-scan{position:fixed;inset:0;z-index:2500;
+  background:linear-gradient(135deg,#000a15 0%,#001020 50%,#000810 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  font-family:'Share Tech Mono',monospace;overflow:hidden}
+#face-scan::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,100,200,0.08) 0%,transparent 60%),
+  repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,50,100,0.03) 2px,rgba(0,50,100,0.03) 4px);
+  pointer-events:none}
+.fs-bg-grid{position:absolute;inset:0;background-image:
+  linear-gradient(rgba(0,242,255,0.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,242,255,0.025) 1px,transparent 1px);
+  background-size:50px 50px;animation:gridDriftFS 30s linear infinite}
+@keyframes gridDriftFS{0%{background-position:0 0}100%{background-position:0 50px}}
+.fs-title{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;letter-spacing:10px;color:var(--c);
+  text-transform:uppercase;opacity:0;animation:fadeSlideIn .6s .2s ease forwards;
+  filter:drop-shadow(0 0 15px var(--c));position:relative}
+.fs-title::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--c),transparent)}
+.fs-subtitle{font-size:10px;letter-spacing:5px;color:var(--dim);opacity:0;
+  animation:fadeSlideIn .5s .5s ease forwards;text-transform:uppercase}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.fs-layout{display:flex;align-items:flex-start;gap:40px;position:relative;z-index:2}
+.fs-canvas-wrap{position:relative;width:400px;height:480px;flex-shrink:0}
+#fs-canvas{display:block;border-radius:8px;box-shadow:0 0 40px rgba(0,242,255,0.2),inset 0 0 60px rgba(0,0,0,0.8)}
+.fs-ring{position:absolute;inset:-20px;border:2px solid rgba(0,242,255,0.2);border-radius:50%;
+  animation:ringPulse 3s ease-in-out infinite}
+.fs-ring:nth-child(2){inset:-40px;border-color:rgba(0,255,170,0.1);animation-delay:.5s}
+.fs-ring:nth-child(3){inset:-60px;border-color:rgba(0,100,200,0.08);animation-delay:1s}
+@keyframes ringPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.02)}}
+/* fs-scan-line removed – handled by canvas */
+.fs-data{width:260px;display:flex;flex-direction:column;gap:8px;padding-top:30px}
+.fs-data-head{font-size:11px;letter-spacing:4px;color:var(--c);margin-bottom:12px;
+  text-transform:uppercase;border-bottom:1px solid rgba(0,242,255,0.2);padding-bottom:8px;
+  display:flex;align-items:center;gap:8px}
+.fs-data-head::before{content:'';width:8px;height:8px;background:var(--c);border-radius:50%;box-shadow:0 0 10px var(--c);animation:blink 1s ease infinite}
+.fs-data-row{font-size:11px;letter-spacing:2px;color:var(--dim);display:flex;justify-content:space-between;
+  border-bottom:1px solid rgba(0,242,255,0.06);padding:10px 0;transition:all .4s;
+  position:relative}
+.fs-data-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;
+  background:linear-gradient(90deg,rgba(0,242,255,0.1),transparent);transition:width .5s}
+.fs-data-row.lit{color:var(--c)}
+.fs-data-row.lit::before{width:100%}
+.fs-data-row.lit span:last-child{color:var(--g);text-shadow:0 0 10px var(--g)}
+.fs-data-row span:last-child{color:rgba(0,255,170,0.7);font-weight:600}
+.fs-bar-area{margin-top:20px;padding:14px;background:rgba(0,20,40,0.6);border:1px solid rgba(0,242,255,0.15);border-radius:8px}
+.fs-bar{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;margin:10px 0}
+.fs-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--c),var(--g));box-shadow:0 0 15px var(--c);
+  border-radius:3px;transition:width .2s}
+.fs-progress-lbl{font-size:10px;letter-spacing:3px;color:var(--dim);display:flex;justify-content:space-between}
+.fs-status{font-size:11px;letter-spacing:3px;margin-top:12px;color:var(--c);min-height:24px;text-shadow:0 0 10px var(--c)}
+.fs-tech-info{margin-top:16px;padding:12px;background:rgba(0,0,0,0.4);border:1px solid rgba(0,242,255,0.1);
+  border-radius:8px;font-size:9px;letter-spacing:2px;color:rgba(0,242,255,0.4);line-height:2}
+.fs-hex-bottom{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+  font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:rgba(0,242,255,0.3);
+  display:flex;gap:20px}
+.fs-hex-bottom span{animation:flicker 3s ease-in-out infinite}
+.fs-hex-bottom span:nth-child(2){animation-delay:1s}
+.fs-hex-bottom span:nth-child(3){animation-delay:2s}
+@keyframes flicker{0%,100%{opacity:.3}50%{opacity:.8}}
+.fs-confirm{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);
+  color:var(--g);font-size:16px;font-family:'Orbitron',sans-serif;letter-spacing:5px;
+  opacity:0;transition:opacity .7s;filter:drop-shadow(0 0 16px var(--g));white-space:nowrap}
+.fs-confirm.show{opacity:1}
+.fs-welcome{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  color:var(--c);font-size:10px;letter-spacing:6px;opacity:0;transition:opacity .7s;white-space:nowrap}
+.fs-hex{position:absolute;top:50%;right:-55px;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:8px;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:rgba(0,242,255,0.2);writing-mode:vertical-rl;letter-spacing:3px}
+
+/* ══════════════════════ APP ══════════════════════ */
+#app{display:flex;height:100vh;flex-direction:column;position:relative;z-index:1;opacity:0;transition:opacity .5s}
+#app.ready{opacity:1}
+
+/* ── TOP NAV HEADER ── */
+#header{height:54px;flex-shrink:0;
+  border-bottom:1px solid rgba(0,242,255,0.12);
+  display:flex;align-items:center;padding:0 18px;gap:0;
+  background:rgba(3,6,16,0.88);backdrop-filter:blur(20px) saturate(1.3);z-index:100;
+  box-shadow:0 1px 30px rgba(0,0,0,0.6),0 0 60px rgba(0,40,100,0.12)}
+.hdr-brand{display:flex;align-items:center;gap:10px;margin-right:18px;flex-shrink:0}
+.hdr-dot{width:7px;height:7px;border-radius:50%;background:var(--g);
+  box-shadow:0 0 8px var(--g),0 0 16px var(--g);animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.hdr-title{font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:rgba(200,220,245,0.5);text-transform:uppercase;letter-spacing:3px;white-space:nowrap}
+.hdr-title em{color:var(--c);font-style:normal;filter:drop-shadow(0 0 4px var(--c))}
+.hdr-nav{display:flex;align-items:center;gap:3px;flex-wrap:wrap;max-width:calc(100vw - 380px)}
+.nav-tab{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border-radius:6px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--dim);transition:all .2s;white-space:nowrap;flex-shrink:0;border:1px solid transparent;position:relative}
+.nav-tab:hover{color:var(--c);background:rgba(0,242,255,0.07);border-color:rgba(0,242,255,0.2)}
+.nav-tab.active{color:var(--c);background:rgba(0,242,255,0.1);
+  border-color:rgba(0,242,255,0.35);
+  box-shadow:0 0 12px rgba(0,242,255,0.15) inset,0 0 8px rgba(0,242,255,0.1)}
+.nav-tab.active::after{content:'';position:absolute;bottom:-1px;left:15%;right:15%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c),var(--g),var(--c),transparent);
+  box-shadow:0 0 6px var(--c)}
+.nav-tab svg{width:13px;height:13px;flex-shrink:0}
+.hdr-right{display:flex;align-items:center;gap:10px;margin-left:10px;flex-shrink:0}
+.hdr-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;
+  color:var(--dim);border:1px solid rgba(0,242,255,0.1);transition:all .2s;cursor:pointer}
+.hdr-btn:hover{color:var(--c);border-color:rgba(0,242,255,0.35);
+  background:rgba(0,242,255,0.08);box-shadow:0 0 10px rgba(0,242,255,0.1)}
+.hdr-btn svg{width:12px;height:12px}
+.notif-dot{width:6px;height:6px;border-radius:50%;background:var(--p);
+  box-shadow:0 0 6px var(--p),0 0 12px var(--p);display:none;animation:blink .8s ease infinite}
+.notif-dot.show{display:inline-block}
+#hdr-clock{font-family:'Orbitron',sans-serif;font-size:15px;color:var(--c);
+  letter-spacing:3px;filter:drop-shadow(0 0 8px rgba(0,242,255,0.5));
+  font-weight:400;min-width:80px;text-align:right}
+
+/* ── CONTENT ── */
+#content{flex:1;overflow:hidden;position:relative}
+.panel{display:none;height:100%;padding:20px 24px;overflow-y:auto}
+.panel.active{display:block;animation:panelIn .3s ease both}
+#panel-dash.active{display:grid!important}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}}
+.p-full{padding:0;overflow:hidden}
+.p-flex{display:none;align-items:center;justify-content:center}
+.p-flex.active{display:flex!important}
+
+/* ── STATUS BAR ── */
+#statusbar{height:24px;flex-shrink:0;border-top:1px solid rgba(0,242,255,0.1);
+  background:rgba(2,5,14,0.92);backdrop-filter:blur(12px);
+  display:flex;align-items:center;padding:0 16px;gap:14px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:1px;
+  box-shadow:0 -1px 20px rgba(0,0,0,0.4)}
+.sb-i{display:flex;align-items:center;gap:5px;cursor:default}
+.sb-i.clickable{cursor:pointer;transition:color .15s;padding:2px 6px;border-radius:4px}
+.sb-i.clickable:hover{background:rgba(0,242,255,0.08);color:var(--c)}
+.sb-i svg{width:11px;height:11px;stroke-width:1.5}
+.sb-v{color:var(--txt)}.sb-ok{color:var(--g)}.sb-warn{color:var(--p)}
+.sb-sep{width:1px;height:14px;background:var(--bdr)}.sb-sp{flex:1}
+
+/* ── GLASS CARD ── */
+.card{background:var(--card-bg);backdrop-filter:blur(20px) saturate(1.5);
+  border:1px solid var(--neon-border);border-radius:14px;padding:20px;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,242,255,0.05) inset,
+    0 10px 48px rgba(0,0,0,0.55),
+    0 0 30px rgba(0,30,80,0.25) inset,
+    0 1px 0 rgba(255,255,255,0.04)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 5%,rgba(0,242,255,0.55) 30%,rgba(0,255,170,0.35) 60%,transparent 95%);
+  z-index:1}
+.card::after{content:'';position:absolute;top:0;left:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(0,242,255,0.35),rgba(0,200,255,0.1) 50%,transparent 80%)}
+.card:hover{border-color:rgba(0,242,255,0.28);
+  box-shadow:0 0 0 1px rgba(0,242,255,0.07) inset,
+    0 12px 55px rgba(0,0,0,0.6),
+    0 0 35px rgba(0,50,100,0.3) inset,
+    0 0 20px rgba(0,242,255,0.04)}
+.ctitle{font-family:'Share Tech Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--dim);display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,242,255,0.1);padding-bottom:12px;margin-bottom:16px}
+.ctitle svg{color:var(--c);flex-shrink:0;filter:drop-shadow(0 0 3px var(--c))}.ctitle-r{margin-left:auto;font-size:10px}
+
+/* ══════════════════════ DASHBOARD ══════════════════════ */
+#panel-dash{display:grid;grid-template-columns:1fr 340px;grid-template-rows:1fr auto;gap:16px;height:100%}
+/* Left column: chart + stats */
+.dash-left{display:flex;flex-direction:column;gap:14px;overflow:hidden}
+/* Right column: 2×3 module shortcuts */
+.dash-right{display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:10px;flex:1}
+.mod-card{border-radius:10px;cursor:pointer;padding:14px 12px;
+  display:flex;flex-direction:column;gap:8px;transition:all .3s cubic-bezier(0.34,1.1,0.64,1);
+  background:linear-gradient(135deg,rgba(0,20,45,0.75) 0%,rgba(0,8,22,0.9) 100%);
+  border:1px solid var(--bdr);position:relative;overflow:hidden}
+.mod-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;
+  background:radial-gradient(ellipse 100% 90% at 50% 5%,var(--mc,rgba(0,242,255,0.18)),transparent 70%)}
+.mod-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--mc-b,rgba(0,242,255,0.5)),transparent);
+  opacity:0;transition:opacity .3s}
+.mod-card:hover{border-color:var(--mc-b,rgba(0,242,255,0.45));transform:translateY(-3px) scale(1.01);
+  box-shadow:0 8px 30px rgba(0,0,0,0.5),0 0 20px var(--mc,rgba(0,242,255,0.12))}
+.mod-card:hover::before,.mod-card:hover::after{opacity:1}
+.mod-card-icon{color:var(--mc-c,var(--c));filter:drop-shadow(0 0 4px currentColor)}.mod-card-icon svg{width:22px;height:22px}
+.mod-card-name{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;color:var(--txt)}
+.mod-card-desc{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dim)}
+.mod-card-badge{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;
+  color:rgba(0,255,170,0.65);display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:6px}
+.mod-card-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--g);
+  box-shadow:0 0 5px var(--g);flex-shrink:0;animation:blink 2s ease infinite}
+/* Charts */
+#sys-chart{width:100%;height:118px;display:block}
+.chart-legend{display:flex;gap:14px;margin-top:8px}
+.leg-i{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim)}
+.leg-dot{width:8px;height:3px;border-radius:2px}
+.gauge-row{display:flex;gap:12px;align-items:center;padding:7px 8px;
+  border-bottom:1px solid rgba(0,242,255,0.07);border-radius:6px;cursor:pointer;transition:all .2s}
+.gauge-row:last-child{border-bottom:none}
+.gauge-row:hover{background:rgba(0,242,255,0.05)}
+.g-info{flex:1;min-width:0}
+.g-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:2px;font-family:'Share Tech Mono',monospace}
+.g-val{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700}
+.g-sub{font-size:10px;color:var(--dim);font-family:'Share Tech Mono',monospace;margin-top:1px}
+/* Bottom stats row */
+.dash-stats-row{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:12px;grid-column:1/-1}
+.stat-m{padding:12px 14px;cursor:pointer;transition:all .2s}
+.stat-m:hover{border-color:rgba(0,242,255,0.3);transform:translateY(-1px);
+  box-shadow:0 4px 20px rgba(0,0,0,0.4),0 0 15px rgba(0,242,255,0.06)}
+.stat-m:active{transform:translateY(0)}
+.sm-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:4px;font-family:'Share Tech Mono',monospace}
+.sm-val{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700}
+.sm-d{font-size:10px;font-family:'Share Tech Mono',monospace;margin-top:2px}
+.up{color:var(--g)}.dn{color:var(--p)}.st{color:var(--dim)}
+#mini-log{flex:1;overflow:hidden;font-family:'Share Tech Mono',monospace;font-size:10px;line-height:1.9;color:var(--dim)}
+
+/* ══════════════════════ AI TERMINAL ══════════════════════ */
+.term-wrap{height:calc(100vh - 56px - 26px - 40px);display:flex;flex-direction:column}
+.term-msgs{flex:1;overflow-y:auto;padding-right:6px;display:flex;flex-direction:column;gap:10px}
+.tmsg{max-width:85%;padding:11px 15px;border-radius:10px;font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word;animation:panelIn .2s ease both}
+.tmsg.user{align-self:flex-end;background:rgba(0,242,255,0.07);border:1px solid rgba(0,242,255,0.22);color:var(--c)}
+.tmsg.ai{align-self:flex-start;background:rgba(255,255,255,0.03);border:1px solid var(--bdr);color:rgba(216,228,240,.85)}
+.msg-media{max-width:200px;max-height:150px;border-radius:8px;margin-bottom:8px;display:block}
+.msg-media video{max-width:200px;max-height:150px;border-radius:8px}
+.text-preview{display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(0,242,255,0.08);border:1px solid rgba(0,242,255,0.2);border-radius:6px;color:var(--c);font-size:11px;max-width:150px}
+.text-preview-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px}
+.text-file-label{padding:6px 10px;background:rgba(0,242,255,0.08);border:1px solid rgba(0,242,255,0.2);border-radius:6px;color:var(--c);font-size:11px;margin-bottom:8px}
+.tmsg.thinking{align-self:flex-start;border:1px solid var(--bdr);color:var(--c);background:rgba(0,242,255,0.04)}
+/* AI思考过程样式 */
+.tmsg.thinking-process{align-self:flex-start;border:1px dashed rgba(0,242,255,0.3);color:var(--dim);background:rgba(0,242,255,0.02);cursor:pointer;transition:all .2s}
+.tmsg.thinking-process:hover{border-color:rgba(0,242,255,0.5);background:rgba(0,242,255,0.05)}
+.tmsg.thinking-process.collapsed .thinking-content{display:none}
+.thinking-header{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--c);margin-bottom:6px}
+.thinking-header::before{content:'🧠';font-size:12px}
+.thinking-toggle{font-size:10px;color:var(--dim);margin-left:auto}
+.thinking-content{font-size:11px;line-height:1.7;color:rgba(200,220,245,0.7);padding:8px 10px;background:rgba(0,0,0,0.2);border-radius:6px;margin-top:6px;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow-y:auto}
+/* AI实时输出流样式 */
+.tmsg.streaming{align-self:flex-start;border:1px solid rgba(0,255,170,0.3);color:rgba(216,228,240,.85);background:rgba(0,255,170,0.03);position:relative}
+.tmsg.streaming::after{content:'';position:absolute;bottom:8px;right:12px;width:6px;height:6px;background:var(--g);border-radius:50%;animation:streamPulse 1s ease infinite}
+@keyframes streamPulse{0%,100%{opacity:1;box-shadow:0 0 5px var(--g)}50%{opacity:0.5;box-shadow:0 0 2px var(--g)}}
+.stream-content{min-height:20px}
+.stream-status{font-size:10px;color:var(--g);margin-top:8px;padding-top:6px;border-top:1px solid rgba(0,255,170,0.1)}
+.dots span{animation:blink 1.2s ease infinite}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+.term-bar{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--bdr);margin-top:8px}
+.term-inp{flex:1;background:rgba(255,255,255,0.035);border:1px solid var(--bdr);border-radius:8px;padding:9px 14px;color:var(--txt);font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;transition:border-color .2s}
+.term-inp:focus{border-color:rgba(0,242,255,0.38)}.term-inp::placeholder{color:var(--dim)}
+.term-model-select{padding:0 0 8px 0}
+.t-model{background:rgba(0,15,35,0.7);border:1px solid rgba(0,242,255,0.2);border-radius:6px;padding:6px 10px;color:var(--c);font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer;outline:none;transition:all .2s}
+.t-model:hover{border-color:rgba(0,242,255,0.4)}
+.t-model:focus{border-color:rgba(0,242,255,0.5);box-shadow:0 0 10px rgba(0,242,255,0.1)}
+.t-model option{background:rgba(0,10,25,0.95);color:var(--txt);padding:8px}
+.context-menu{position:fixed;background:rgba(0,15,35,0.95);border:1px solid rgba(0,242,255,0.3);border-radius:8px;padding:6px 0;z-index:9999;min-width:140px;box-shadow:0 4px 20px rgba(0,0,0,0.5);animation:cmIn .15s ease}
+@keyframes cmIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.cm-item{padding:8px 16px;color:var(--txt);font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px}
+.cm-item:hover{background:rgba(0,242,255,0.15);color:var(--c)}
+.action-card{background:linear-gradient(135deg,rgba(0,242,255,0.1),rgba(255,68,170,0.05))!important;border-color:rgba(0,242,255,0.3)!important}
+.action-header{font-size:14px;font-weight:bold;color:var(--c);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(0,242,255,0.2)}
+.action-body{display:flex;flex-direction:column;gap:10px}
+.action-input{background:rgba(0,15,35,0.5);border:1px solid rgba(0,242,255,0.2);border-radius:6px;padding:8px 12px;color:var(--txt);font-family:'Share Tech Mono',monospace;font-size:11px;outline:none}
+.action-input:focus{border-color:var(--c)}
+.action-btn{background:rgba(0,15,35,0.5);border:1px solid rgba(0,242,255,0.2);border-radius:6px;padding:8px 16px;color:var(--txt);font-size:11px;cursor:pointer;transition:all .2s}
+.action-btn:hover{background:rgba(0,242,255,0.1);border-color:var(--c)}
+.action-btn.primary{background:linear-gradient(90deg,var(--c),rgba(0,242,255,0.7));border:none;color:#000;font-weight:bold}
+.action-btn.primary:hover{transform:scale(1.02);box-shadow:0 4px 15px rgba(0,242,255,0.3)}
+.action-btn.amap{background:linear-gradient(90deg,#4285f4,#34a853);border:none;color:#fff}
+.action-btn.amap:hover{transform:scale(1.02)}
+.map-input-group{display:flex;flex-direction:column;gap:4px}
+.map-input-group label{color:var(--dim);font-size:10px}
+.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.route-info{background:rgba(0,15,35,0.3);border:1px solid rgba(0,242,255,0.2);border-radius:8px;padding:12px;margin:10px 0}
+.route-point{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px}
+.route-arrow{text-align:center;color:var(--dim);font-size:14px;padding:4px 0}
+.t-send{background:var(--cd);border:1px solid rgba(0,242,255,0.28);border-radius:8px;padding:9px 16px;color:var(--c);font-family:'Share Tech Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;display:flex;align-items:center;gap:5px;transition:all .2s}
+.t-send:hover{background:rgba(0,242,255,0.2)}.t-send:disabled{opacity:.3;cursor:not-allowed}
+.t-mic{background:rgba(0,15,35,0.7);border:1px solid rgba(0,242,255,0.15);border-radius:8px;padding:9px 12px;color:var(--c);display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
+.t-mic:hover{background:rgba(0,242,255,0.12);border-color:rgba(0,242,255,0.35)}
+.t-mic.recording{background:rgba(255,68,170,0.15);border-color:var(--p);color:var(--p);animation:pulseMic 1.2s ease infinite}
+@keyframes pulseMic{0%,100%{box-shadow:0 0 0 0 rgba(255,68,170,0.4)}50%{box-shadow:0 0 0 8px rgba(255,68,170,0)}}
+.t-done{display:none;background:rgba(0,255,170,0.1);border:1px solid rgba(0,255,170,0.3);border-radius:8px;padding:9px 14px;color:var(--g);font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;align-items:center;gap:4px;transition:all .2s;cursor:pointer}
+.t-done.show{display:flex}
+.t-done:hover{background:rgba(0,255,170,0.2);border-color:var(--g)}
+.t-media{background:rgba(0,15,35,0.7);border:1px solid rgba(0,242,255,0.15);border-radius:8px;padding:9px 12px;color:var(--c);display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
+.t-media:hover{background:rgba(0,242,255,0.12);border-color:rgba(0,242,255,0.35)}
+.t-media.has-file{background:rgba(0,255,170,0.15);border-color:var(--g);color:var(--g)}
+.t-milktea{background:rgba(0,15,35,0.7);border:1px solid rgba(0,200,255,0.3);border-radius:8px;padding:9px 12px;color:var(--c);display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
+.t-milktea:hover{background:rgba(0,200,255,0.15);border-color:var(--c);transform:scale(1.05)}
+.media-preview{display:none;align-items:center;gap:8px;padding:0 8px}
+.media-preview.show{display:flex}
+.media-thumb{width:32px;height:32px;border-radius:6px;object-fit:cover;border:1px solid rgba(0,242,255,0.3)}
+.media-thumb video{width:32px;height:32px;border-radius:6px;object-fit:cover}
+.media-clear{cursor:pointer;color:var(--p);font-size:12px;padding:2px 6px;border-radius:4px;transition:all .2s}
+.media-clear:hover{background:rgba(255,68,170,0.2)}
+.vision-analyze-btn{background:rgba(0,200,255,0.15);border:1px solid rgba(0,200,255,0.4);color:var(--c);width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.vision-analyze-btn:hover{background:rgba(0,200,255,0.3);border-color:var(--c);transform:scale(1.1)}
+.voice-viz{display:none;align-items:center;gap:3px;height:20px;padding:0 8px}
+.voice-viz.active{display:flex}
+.voice-bar{width:3px;height:4px;background:rgba(0,242,255,0.6);border-radius:2px;transition:height .05s ease}
+.voice-bar:nth-child(1){animation:voiceWave .4s ease infinite}
+.voice-bar:nth-child(2){animation:voiceWave .4s ease .1s infinite}
+.voice-bar:nth-child(3){animation:voiceWave .4s ease .2s infinite}
+.voice-bar:nth-child(4){animation:voiceWave .4s ease .15s infinite}
+.voice-bar:nth-child(5){animation:voiceWave .4s ease .05s infinite}
+@keyframes voiceWave{0%,100%{height:4px}50%{height:16px}}
+.t-hint{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);text-align:right;margin-top:5px;letter-spacing:1px}
+
+/* ══════════════════════ API MANAGER MODAL ══════════════════════ */
+#api-modal{position:fixed;inset:0;z-index:1200;display:none;align-items:flex-start;justify-content:flex-end;padding:68px 20px 0 0;pointer-events:none}
+#api-modal.open{display:flex;pointer-events:auto}
+.api-panel{width:360px;background:rgba(8,13,23,.97);border:1px solid var(--bdr);border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:panelIn .25s ease both}
+.api-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:3px;color:var(--c);margin-bottom:16px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.api-row{margin-bottom:14px}
+.api-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.api-inp{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--bdr);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;transition:border-color .2s}
+.api-inp:focus{border-color:rgba(0,242,255,0.38)}
+.api-sel{width:100%;background:rgba(8,13,23,.9);border:1px solid var(--bdr);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:'Share Tech Mono',monospace;font-size:12px;outline:none}
+.api-sel option{background:#080d17}
+.api-btns{display:flex;gap:8px;margin-top:16px}
+.api-save{flex:1;padding:9px;background:var(--cd);border:1px solid rgba(0,242,255,0.3);border-radius:8px;color:var(--c);font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;transition:all .2s}
+.api-save:hover{background:rgba(0,242,255,0.2)}
+.api-test{padding:9px 16px;background:rgba(0,255,170,0.07);border:1px solid rgba(0,255,170,0.2);border-radius:8px;color:var(--g);font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;transition:all .2s}
+.api-test:hover{background:rgba(0,255,170,0.14)}
+.api-status{font-family:'Share Tech Mono',monospace;font-size:10px;margin-top:10px;min-height:16px;letter-spacing:1px}
+
+/* ══════════════════════ WEATHER ══════════════════════ */
+.wx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.wx-loading{height:100%;display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;color:var(--c);animation:blink 1.2s ease infinite;font-size:12px;letter-spacing:3px}
+.wx-card{cursor:pointer;transition:all .3s cubic-bezier(.34,1.1,.64,1)}
+.wx-card:hover{transform:translateY(-4px) scale(1.01);
+  border-color:rgba(0,242,255,0.35);
+  box-shadow:0 8px 30px rgba(0,0,0,0.5),0 0 15px rgba(0,242,255,0.08)}
+.wx-card-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:11px;margin-bottom:13px}
+.wx-city{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.wx-temp-big{font-family:'Orbitron',sans-serif;font-size:34px;font-weight:300;line-height:1}
+.wx-cond{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;font-weight:700}
+.wx-meta{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.04);font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim)}
+.wx-hint{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(0,242,255,0.4);margin-top:8px;text-align:right;letter-spacing:1px}
+
+/* Weather detail modal */
+#wx-modal{position:fixed;inset:0;z-index:1100;background:rgba(4,6,10,.92);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center}
+#wx-modal.open{display:flex}
+.wx-detail{width:min(700px,96vw);background:rgba(8,13,23,.98);border:1px solid var(--bdr);border-radius:16px;padding:28px;max-height:90vh;overflow-y:auto}
+.wx-d-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.wx-d-city{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:3px;color:var(--c)}
+.wx-close{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);border:1px solid var(--bdr);padding:5px 14px;border-radius:6px;cursor:pointer;letter-spacing:2px;transition:all .2s}
+.wx-close:hover{color:var(--c);border-color:rgba(0,242,255,0.35)}
+.wx-d-current{display:flex;align-items:center;gap:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:10px;margin-bottom:20px}
+.wx-d-temp{font-family:'Orbitron',sans-serif;font-size:48px;font-weight:300;color:var(--c)}
+.wx-d-info-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-bottom:4px}
+.wx-d-cond{font-size:18px;font-weight:600;color:var(--txt)}
+#wx-chart{width:100%;height:120px;display:block;margin-bottom:16px}
+.wx-7day{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.wx-day-card{padding:12px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--bdr);text-align:center}
+.wx-day-name{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:1px;margin-bottom:8px}
+.wx-day-high{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--c)}
+.wx-day-low{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--dim);margin-top:3px}
+.wx-day-prec{font-family:'Share Tech Mono',monospace;font-size:9px;color:#88aacc;margin-top:6px}
+
+/* ══════════════════════ NEURAL DOCKING ══════════════════════ */
+.dock-layout{width:100%;max-width:920px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+@media(max-width:720px){.dock-layout{grid-template-columns:1fr}}
+
+/* Left - docking control */
+.dock-ctrl{display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px}
+.dock-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:5px;color:var(--c);text-align:center}
+.dock-status{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;text-align:center}
+.dock-ring{position:relative;width:240px;height:240px;flex-shrink:0}
+.dock-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dock-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.dock-pct{font-family:'Orbitron',sans-serif;font-size:44px;font-weight:300;letter-spacing:-2px}
+.dock-phase{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:3px;text-transform:uppercase}
+
+/* Bouncing dots */
+.dock-dots{display:flex;gap:14px;align-items:center;height:24px}
+.ddot{width:11px;height:11px;border-radius:50%;background:rgba(0,242,255,0.15);border:1.5px solid rgba(0,242,255,0.3);transition:all .25s}
+.ddot.lit{background:var(--c);border-color:var(--c);box-shadow:0 0 10px var(--c)}
+@keyframes dBounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-11px)}65%{transform:translateY(-5px)}}
+.ddot.bounce{animation:dBounce .5s cubic-bezier(.34,1.56,.64,1)}
+
+.dock-btns{display:flex;gap:12px}
+.dbtn{padding:10px 28px;border-radius:999px;font-family:'Share Tech Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:3px;transition:all .22s}
+.dbtn-main{background:rgba(0,242,255,0.1);border:1px solid rgba(0,242,255,0.35);color:var(--c)}
+.dbtn-main:hover{background:rgba(0,242,255,0.2)}
+.dbtn-main.act{background:rgba(255,68,170,0.1);border-color:rgba(255,68,170,0.35);color:var(--p)}
+.dbtn-sec{background:rgba(255,255,255,0.04);border:1px solid var(--bdr);color:var(--dim)}
+.dbtn-sec:hover{background:rgba(255,255,255,0.08)}
+
+/* Success overlay */
+#dock-success{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;transition:opacity .5s;gap:10px}
+.ds-title{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;color:var(--g);
+  letter-spacing:6px;filter:drop-shadow(0 0 20px var(--g))}
+.ds-sub{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--g)}
+.ds-ripple{position:absolute;width:100%;height:100%;border-radius:inherit;
+  border:2px solid var(--g);animation:rippleOut 1.2s ease both;pointer-events:none}
+@keyframes rippleOut{0%{transform:scale(0.5);opacity:1}100%{transform:scale(2.5);opacity:0}}
+
+/* Brain */
+.brain-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px}
+.brain-title{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:4px;color:var(--c);text-align:center;text-transform:uppercase}
+.brain-canvas-w{position:relative;width:200px;height:200px}
+#brain-canvas{position:absolute;inset:0;width:100%;height:100%}
+.brain-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:3px}
+.brain-pct-n{font-family:'Orbitron',sans-serif;font-size:30px;font-weight:700;color:var(--c);filter:drop-shadow(0 0 8px var(--c));line-height:1}
+.brain-pct-l{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:3px;text-transform:uppercase}
+.brain-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.bstat{padding:9px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--bdr)}
+.bstat-l{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:3px;text-transform:uppercase}
+.bstat-v{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700}
+.bstat-bar{width:100%;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;margin-top:5px}
+.bstat-fill{height:100%;border-radius:2px;transition:width .1s ease}
+
+/* ══════════════════════ 3D GLOBE ══════════════════════ */
+#panel-globe{padding:0;overflow:hidden}
+.globe-hdr{padding:14px 22px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;background:rgba(4,6,10,.6);backdrop-filter:blur(10px);flex-shrink:0}
+.globe-hdr-title{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--c);text-transform:uppercase;letter-spacing:3px;display:flex;align-items:center;gap:8px}
+.globe-hdr-right{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);display:flex;gap:16px;align-items:center}
+.globe-hint{font-size:9px;letter-spacing:2px}
+#globe-wrap{flex:1;position:relative}
+#globe-container{width:100%;height:100%}
+#globe-node-info{position:absolute;top:20px;left:20px;background:rgba(4,6,10,.92);border:1px solid rgba(0,242,255,0.3);border-radius:8px;padding:12px 16px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--dim);line-height:1.9;opacity:0;transition:opacity .3s;pointer-events:none}
+#globe-node-info.show{opacity:1}
+#globe-nodes-list{position:absolute;top:20px;right:20px;background:rgba(4,6,10,.92);border:1px solid rgba(0,242,255,0.3);border-radius:8px;padding:12px 16px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--dim);min-width:140px}
+.nodes-list-title{color:var(--c);font-size:11px;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;border-bottom:1px solid rgba(0,242,255,0.2);padding-bottom:6px}
+.nodes-list-content{display:flex;flex-direction:column;gap:6px}
+.node-item{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--dim)}
+.node-dot{width:6px;height:6px;border-radius:50%}
+.node-dot.main{background:var(--c);box-shadow:0 0 4px var(--c)}
+.node-dot.relay{background:rgba(0,242,255,0.6)}
+.node-dot.listen{background:rgba(242,0,255,0.6)}
+.node-status{margin-left:auto;font-size:9px;color:rgba(255,255,255,0.5)}
+.globe-legend{position:absolute;bottom:20px;right:20px;background:rgba(4,6,10,.8);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);line-height:2.2}
+.gl-row{display:flex;align-items:center;gap:8px}
+.gl-dot{width:8px;height:8px;border-radius:50%}
+
+/* ══════════════════════ PROCESS MONITOR ══════════════════════ */
+.proc-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.pt-title{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--c);text-transform:uppercase;margin-right:auto}
+.pbtn{padding:6px 14px;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;transition:all .2s}
+.pbtn-d{background:rgba(255,68,170,0.08);border:1px solid rgba(255,68,170,0.25);color:var(--p)}
+.pbtn-d:hover{background:rgba(255,68,170,0.15)}
+.pbtn-g{background:rgba(0,255,170,0.07);border:1px solid rgba(0,255,170,0.22);color:var(--g)}
+.pbtn-g:hover{background:rgba(0,255,170,0.14)}
+.pbtn-c{background:var(--cd);border:1px solid rgba(0,242,255,0.22);color:var(--c)}
+.pbtn-c:hover{background:rgba(0,242,255,0.2)}
+.proc-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.psum{padding:11px 14px}
+.psum-l{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:3px;text-transform:uppercase}
+.psum-v{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:700}
+table.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);padding:9px 10px;border-bottom:1px solid var(--bdr);text-align:left;white-space:nowrap}
+.ptable td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.03);font-family:'Share Tech Mono',monospace;font-size:11px;vertical-align:middle}
+.ptable tr:hover td{background:rgba(255,255,255,0.02)}
+.ptable tr.killed td{opacity:.45}
+.ptable tr.selected td{background:rgba(0,242,255,0.07)!important}
+.ptable tr.killed td:nth-child(3){color:var(--p)}
+.pbar-w{width:80px;height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.pbar-f{height:100%;border-radius:3px;transition:width .8s ease}
+.pl{background:var(--g);box-shadow:0 0 4px var(--g)}.pm{background:var(--y);box-shadow:0 0 4px var(--y)}.ph{background:var(--p);box-shadow:0 0 4px var(--p)}
+.pstatus{font-size:10px;letter-spacing:2px;padding:2px 7px;border-radius:3px}
+.pstatus.run{color:var(--g);background:rgba(0,255,170,0.08);border:1px solid rgba(0,255,170,0.2)}
+.pstatus.sleep{color:var(--y);background:rgba(255,204,0,0.08);border:1px solid rgba(255,204,0,0.2)}
+.pstatus.idle{color:var(--dim);background:rgba(255,255,255,0.04);border:1px solid var(--bdr)}
+.pstatus.killed{color:var(--p);background:rgba(255,68,170,0.08);border:1px solid rgba(255,68,170,0.2)}
+.pkill{padding:2px 9px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;border-radius:3px;transition:all .2s}
+.pkill-k{color:rgba(255,68,170,0.7);border:1px solid rgba(255,68,170,0.2)}.pkill-k:hover{color:var(--p);border-color:rgba(255,68,170,0.5);background:rgba(255,68,170,0.08)}
+.pkill-s{color:rgba(0,255,170,0.7);border:1px solid rgba(0,255,170,0.2)}.pkill-s:hover{color:var(--g);border-color:rgba(0,255,170,0.5);background:rgba(0,255,170,0.08)}
+@keyframes rowDie{to{opacity:0;transform:translateX(20px)}}
+.dying{animation:rowDie .4s ease both}
+
+/* ══════════════════════ SETTINGS ══════════════════════ */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 56px - 26px - 40px)}
+@media(max-width:780px){.set-grid{grid-template-columns:1fr}}
+.set-card{display:flex;flex-direction:column;overflow:hidden}
+.set-hdr{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--c);letter-spacing:3px;text-transform:uppercase;border-bottom:1px solid var(--bdr);padding-bottom:11px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.set-warn{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--p);margin-bottom:14px;letter-spacing:1px}
+.set-list{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;border-radius:8px;cursor:pointer;transition:background .2s;font-family:'Share Tech Mono',monospace;font-size:11px}
+.set-row:hover{background:rgba(255,255,255,0.04)}
+.set-key{color:rgba(216,228,240,.65);transition:color .2s}.set-row:hover .set-key{color:var(--txt)}
+.set-v{letter-spacing:3px}.set-v.on{color:var(--g)}.set-v.off{color:var(--dim)}
+.set-acts{padding-top:12px;border-top:1px solid var(--bdr);display:flex;flex-direction:column;gap:7px;margin-top:auto}
+.sbtn{width:100%;padding:10px;border-radius:8px;font-family:'Share Tech Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:3px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.sbtn-r{background:rgba(255,68,170,0.07);border:1px solid rgba(255,68,170,0.28);color:var(--p)}.sbtn-r:hover{background:rgba(255,68,170,0.14)}
+.sbtn-g{background:rgba(0,255,170,0.06);border:1px solid rgba(0,255,170,0.2);color:var(--g)}.sbtn-g:hover{background:rgba(0,255,170,0.12)}
+.sbtn-y{background:rgba(255,204,0,0.06);border:1px solid rgba(255,204,0,0.2);color:var(--y)}.sbtn-y:hover{background:rgba(255,204,0,0.12)}
+.con-card{background:rgba(0,0,0,.55);border:1px solid rgba(0,255,170,0.1);display:flex;flex-direction:column;overflow:hidden}
+.con-hdr{padding:8px 13px;border-bottom:1px solid var(--bdr);font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.con-body{flex:1;overflow-y:auto;padding:11px 13px;font-family:'Share Tech Mono',monospace;font-size:11px;line-height:1.95;color:var(--g)}
+.lc{opacity:.72}.lk{color:#fff;margin-top:7px}.lo{color:var(--g)}.le{color:var(--p)}.lw{color:var(--y)}.lp{color:var(--c)}
+
+/* ── TOASTS ── */
+#toasts{position:fixed;top:62px;right:14px;z-index:1500;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:320px}
+.toast{width:300px;background:rgba(4,9,24,0.97);backdrop-filter:blur(20px) saturate(1.3);
+  border-radius:8px;padding:10px 13px;display:flex;align-items:flex-start;gap:9px;
+  pointer-events:auto;font-family:'Share Tech Mono',monospace;font-size:11px;line-height:1.55;
+  animation:toastIn .35s cubic-bezier(.34,1.4,.64,1) both;
+  box-shadow:0 4px 30px rgba(0,0,0,0.6)}
+.toast.out{animation:toastOut .25s ease both}
+@keyframes toastIn{from{transform:translateX(110%) scale(0.95);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}
+@keyframes toastOut{to{transform:translateX(110%) scale(0.9);opacity:0;max-height:0;margin:0;padding:0}}
+.toast-info{border:1px solid rgba(0,242,255,0.22);border-left:3px solid var(--c);
+  box-shadow:0 4px 30px rgba(0,0,0,0.6),-3px 0 20px rgba(0,242,255,0.1)}
+.toast-success{border:1px solid rgba(0,255,170,0.22);border-left:3px solid var(--g);
+  box-shadow:0 4px 30px rgba(0,0,0,0.6),-3px 0 20px rgba(0,255,170,0.1)}
+.toast-warn{border:1px solid rgba(255,68,170,0.22);border-left:3px solid var(--p);
+  box-shadow:0 4px 30px rgba(0,0,0,0.6),-3px 0 20px rgba(255,68,170,0.1)}
+.toast-icon{font-size:13px;margin-top:1px;flex-shrink:0}.toast-body{flex:1;min-width:0}
+.toast-title{color:var(--txt);margin-bottom:2px;font-size:11px;letter-spacing:1px}
+.toast-msg{color:var(--dim);font-size:10px;line-height:1.5;word-break:break-word}
+.toast-x{margin-left:4px;color:var(--dim);cursor:pointer;font-size:13px;line-height:1;
+  padding:1px 3px;flex-shrink:0;transition:color .15s}.toast-x:hover{color:var(--c)}
+
+/* misc */
+@keyframes glitch{0%,85%,100%{transform:none;filter:none}87%{transform:skewX(-2deg) translateX(3px);filter:hue-rotate(80deg)}89%{transform:skewX(1deg) translateX(-2px)}91%{transform:none;filter:hue-rotate(-30deg)}93%{transform:translateX(2px);filter:brightness(1.4)}}
+
+/* ── IMPROVED PROCESS TABLE ── */
+.ptable th{background:rgba(0,20,45,0.6)}
+.ptable tr:hover td{background:rgba(0,50,100,0.15)}
+/* ── IMPROVED SETTINGS ── */
+.set-row:hover{background:rgba(0,50,100,0.18);border-radius:6px}
+/* ── WEATHER CARD ── */
+.wx-card:hover{background:linear-gradient(135deg,rgba(0,30,60,0.85) 0%,rgba(0,10,30,0.95) 100%)}
+/* ── HEX BACKGROUND ACCENT ── */
+#hex-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.6}
+/* ── LOADING DOTS ── */
+.wx-loading{font-family:'Share Tech Mono',monospace;color:var(--c);font-size:12px;letter-spacing:4px;
+  display:flex;height:100%;align-items:center;justify-content:center}
+/* ── SCANLINES UPGRADE ── */
+#scanlines{background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.055) 2px,rgba(0,0,0,0.055) 4px);opacity:.45}
+/* ── BOOT UPGRADE ── */
+#boot{background:radial-gradient(ellipse 100% 100% at 50% 50%,rgba(0,10,30,1) 0%,#000 100%)}
+.boot-logo{font-size:24px;letter-spacing:10px;text-shadow:0 0 30px var(--c)}
+/* ── SCROLLBAR UPGRADE ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(0,242,255,0.4),rgba(0,255,170,0.2));border-radius:2px}
+/* ── DOCK SUCCESS RIPPLE ── */
+@keyframes rippleOut{0%{transform:scale(0.4);opacity:1}100%{transform:scale(2.8);opacity:0}}
+/* ── INPUT UPGRADE ── */
+.term-inp,.api-inp{background:rgba(0,15,35,0.7);border-color:rgba(0,242,255,0.12)}
+.term-inp:focus,.api-inp:focus{border-color:rgba(0,242,255,0.5);box-shadow:0 0 15px rgba(0,242,255,0.08) inset}
+.api-sel{background:rgba(0,10,25,0.9);border-color:rgba(0,242,255,0.12)}
+/* ── PROCESS TABLE HEADER ── */
+.ptable th{border-bottom:1px solid rgba(0,242,255,0.15)}
+</style>
+</head>
+<body>
+<div id="bg-grid"></div>
+<svg id="hex-bg" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="hexpat" width="52" height="60" patternUnits="userSpaceOnUse">
+      <polygon points="26,2 50,15 50,45 26,58 2,45 2,15" fill="none" stroke="rgba(0,242,255,0.03)" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#hexpat)"/>
+</svg>
+<div id="scanlines" id="scl"></div>
+<div id="toasts"></div>
+<div id="map-tooltip"></div>
+
+<!-- ══════════════════════ BOOT ══════════════════════ -->
+<div id="boot">
+  <div id="boot-hex"></div>
+  <canvas id="boot-particles" style="position:absolute;inset:0;pointer-events:none;opacity:0.6"></canvas>
+  <div class="boot-logo" style="animation:bFadeIn .6s .3s ease both">未来AI量子操作系统</div>
+  <div class="boot-sub">FUTURE AI QUANTUM OS &nbsp;·&nbsp; v9.4.2</div>
+  <div class="boot-bar-w">
+    <div class="boot-bar-lbl"><span>量子核心初始化</span><span id="bpct">0%</span></div>
+    <div class="boot-bar-t"><div class="boot-bar-f" id="bfill"></div></div>
+  </div>
+  <div class="boot-lines" id="blines"></div>
+</div>
+
+<!-- ══════════════════════ SCI-FI FACE SCAN ══════════════════════ -->
+<div id="face-scan">
+  <div class="fs-bg-grid"></div>
+  <div class="fs-title">量子生物特征识别</div>
+  <div class="fs-subtitle">QUANTUM BIOMETRIC AUTH SYSTEM v9.4.2</div>
+  <div class="fs-layout">
+    <div class="fs-canvas-wrap">
+      <canvas id="fs-canvas" width="380" height="460"></canvas>
+      <div class="fs-ring"></div>
+      <div class="fs-ring"></div>
+      <div class="fs-ring"></div>
+      <div class="fs-scan-line"></div>
+    </div>
+    <div class="fs-data">
+      <div class="fs-data-head">// 生物特征数据流</div>
+      <div class="fs-data-row" id="fd0"><span>面部结构扫描</span><span id="fd0v">初始化中...</span></div>
+      <div class="fs-data-row" id="fd1"><span>虹膜量子图谱</span><span id="fd1v">等待中</span></div>
+      <div class="fs-data-row" id="fd2"><span>神经纹路分析</span><span id="fd2v">等待中</span></div>
+      <div class="fs-data-row" id="fd3"><span>量子DNA解码</span><span id="fd3v">等待中</span></div>
+      <div class="fs-data-row" id="fd4"><span>脑波频谱验证</span><span id="fd4v">等待中</span></div>
+      <div class="fs-bar-area">
+        <div class="fs-progress-lbl"><span>身份验证进度</span><span id="fs-pct">0%</span></div>
+        <div class="fs-bar"><div class="fs-bar-fill" id="fs-bar-fill"></div></div>
+        <div class="fs-status" id="fs-status">正在建立量子加密通道...</div>
+      </div>
+      <div class="fs-tech-info">
+        加密协议: QRS-4096 QUANTUM &nbsp;·&nbsp; 扫描精度: 0.001mm<br>
+        神经网络: DEEP-AI v9 &nbsp;·&nbsp; 威胁评估: 无风险<br>
+        节点状态: <span style="color:rgba(0,255,170,0.6)">已连接</span> &nbsp;·&nbsp; 延迟: 0.8ms
+      </div>
+    </div>
+  </div>
+  <div class="fs-confirm" id="fs-confirm">✓ 身份验证通过</div>
+  <div class="fs-welcome" id="fs-welcome">欢迎回来，量子操作员</div>
+  <div class="fs-hex">
+    <span>0x7F3A</span>
+    <span>0xE9D2</span>
+    <span>0xC4B1</span>
+  </div>
+</div>
+
+<!-- ══════════════════════ API MANAGER ══════════════════════ -->
+<div id="api-modal">
+  <div class="api-panel">
+    <div class="api-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      API 接入管理
+    </div>
+    <div class="api-row">
+      <div class="api-lbl">接口提供商</div>
+      <select class="api-sel" id="api-provider">
+        <option value="alibaba">阿里巴巴 · 百炼平台 (通义千问)</option>
+        <option value="custom">自定义接口</option>
+      </select>
+    </div>
+    <div class="api-row">
+      <div class="api-lbl">API 密钥</div>
+      <input class="api-inp" id="api-key-inp" type="password" placeholder="sk-..." autocomplete="off">
+    </div>
+    <div class="api-row">
+      <div class="api-lbl">模型选择</div>
+      <select class="api-sel" id="api-model">
+        <option value="glm-5.1">glm-5.1（智谱AI）</option>
+        <option value="qwen3.6-plus">qwen3.6-plus（Qwen3.6增强）</option>
+        <option value="qwen3.6-35b-a3b">qwen3.6-35b-a3b（Qwen3.6视觉）</option>
+        <option value="qwen3.5-35b-a3b">qwen3.5-35b-a3b（Qwen3.5视觉）</option>
+        <option value="qwen3.5-omni-plus">qwen3.5-omni-plus（Omni多模态）</option>
+      </select>
+    </div>
+    <div class="api-row" id="api-url-row">
+      <div class="api-lbl">接口地址</div>
+      <input class="api-inp" id="api-url-inp" type="text" value="https://dashscope.aliyuncs.com/compatible-mode/v1">
+    </div>
+    <div class="api-btns">
+      <button class="api-save" onclick="apiSave()">保存配置</button>
+      <button class="api-test" onclick="apiTest()">测试连接</button>
+    </div>
+    <div class="api-status" id="api-status"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ WEATHER DETAIL MODAL ══════════════════════ -->
+<div id="wx-modal">
+  <div class="wx-detail">
+    <div class="wx-d-head">
+      <div class="wx-d-city" id="wxd-city">—</div>
+      <button class="wx-close" onclick="closeWxModal()">✕ 关闭</button>
+    </div>
+    <div class="wx-d-current">
+      <div class="wx-d-temp" id="wxd-temp">—°</div>
+      <div>
+        <div class="wx-d-info-lbl">天气状态</div>
+        <div class="wx-d-cond" id="wxd-cond">—</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);margin-top:6px" id="wxd-meta">—</div>
+      </div>
+    </div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase">七日温度走势</div>
+    <canvas id="wx-chart" height="110"></canvas>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase">逐日预报</div>
+    <div class="wx-7day" id="wxd-7day"></div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);text-align:right;margin-top:16px;letter-spacing:1px">数据来源: Open-Meteo · 自动更新</div>
+  </div>
+</div>
+
+<!-- ══════════════════════ APP ══════════════════════ -->
+<div id="app">
+  <header id="header">
+    <div class="hdr-brand">
+      <div class="hdr-dot"></div>
+      <span class="hdr-title">未来AI量子操作系统 <em>v9.4.2</em></span>
+    </div>
+    <!-- Navigation tabs -->
+    <nav class="hdr-nav">
+      <button class="nav-tab active" onclick="sw('dash', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        仪表盘
+      </button>
+      <button class="nav-tab" onclick="sw('ai', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        AI终端
+      </button>
+      <button class="nav-tab" onclick="sw('wx', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><line x1="8" y1="19" x2="8" y2="21"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="16" y1="19" x2="16" y2="21"/><line x1="16" y1="13" x2="16" y2="15"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="12" y1="15" x2="12" y2="17"/></svg>
+        大气感知
+      </button>
+      <button class="nav-tab" onclick="sw('dock', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+        神经对接
+      </button>
+      <button class="nav-tab" onclick="sw('globe', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        全球网络
+      </button>
+      <button class="nav-tab" onclick="sw('proc', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        进程管理
+      </button>
+      <button class="nav-tab" onclick="sw('set', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        系统设置
+      </button>
+    </nav>
+    <!-- Breadcrumb: only shows when NOT on dashboard -->
+    <div style="display:flex;align-items:center;gap:10px;flex:1;padding-left:16px">
+      <button id="hdr-back" onclick="navTo('dash')" style="display:none;align-items:center;gap:6px;padding:5px 14px;border-radius:8px;background:var(--cd);border:1px solid rgba(0,242,255,0.28);color:var(--c);font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;transition:all .2s;cursor:pointer">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        仪表盘
+      </button>
+      <span id="hdr-breadcrumb" style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:2px"></span>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-btn" id="notif-wrap" onclick="clearNotif()" title="系统通知" style="position:relative">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot" id="notif-dot"></span>
+      </div>
+      <div class="hdr-btn" onclick="toggleApiModal()" title="API接入管理">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        API管理
+      </div>
+      <div id="hdr-clock">00:00:00</div>
+    </div>
+  </header>
+
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div id="panel-dash" class="panel">
+      <!-- Left column: charts + gauges -->
+      <div class="dash-left">
+        <div class="card" style="flex-shrink:0;cursor:pointer" onclick="navTo('proc')" title="查看进程管理">
+          <div class="ctitle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>实时系统性能<span class="ctitle-r" style="color:var(--g)">● 实时</span><span style="font-size:9px;color:rgba(0,242,255,0.4);margin-left:8px">进程管理 ↗</span></div>
+          <canvas id="sys-chart"></canvas>
+          <div class="chart-legend">
+            <div class="leg-i"><span class="leg-dot" style="background:var(--c)"></span>处理器</div>
+            <div class="leg-i"><span class="leg-dot" style="background:var(--g)"></span>内存</div>
+            <div class="leg-i"><span class="leg-dot" style="background:var(--p)"></span>网络</div>
+          </div>
+        </div>
+        <div class="card" style="flex:1;min-height:0;overflow:auto">
+          <div class="ctitle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>核心量规<span style="font-size:9px;color:rgba(0,242,255,0.4);margin-left:auto">点击指标跳转</span></div>
+          <div id="gauges-wrap"></div>
+        </div>
+      </div>
+      <!-- Right column: 6 module cards 2×3 + mini stats -->
+      <div class="dash-right">
+        <div class="card" style="flex:1;display:flex;flex-direction:column;padding:16px">
+          <div class="ctitle" style="margin-bottom:12px;padding-bottom:10px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            功能模块快速入口
+          </div>
+          <div class="mod-grid">
+            <div class="mod-card" style="--mc:rgba(0,242,255,0.15);--mc-b:rgba(0,242,255,0.4);--mc-c:var(--c)" onclick="navTo('ai')">
+              <div class="mod-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+              <div class="mod-card-name">AI 终端</div>
+              <div class="mod-card-desc">量子智能对话核心</div>
+              <div class="mod-card-badge">在线 · 就绪</div>
+            </div>
+            <div class="mod-card" style="--mc:rgba(0,255,170,0.15);--mc-b:rgba(0,255,170,0.4);--mc-c:var(--g)" onclick="navTo('wx')">
+              <div class="mod-card-icon" style="color:var(--g)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><line x1="8" y1="19" x2="8" y2="21"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="16" y1="19" x2="16" y2="21"/><line x1="16" y1="13" x2="16" y2="15"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="12" y1="15" x2="12" y2="17"/></svg></div>
+              <div class="mod-card-name">大气感知</div>
+              <div class="mod-card-desc">全球气象监测阵列</div>
+              <div class="mod-card-badge">6城市 · 实时</div>
+            </div>
+            <div class="mod-card" style="--mc:rgba(255,68,170,0.15);--mc-b:rgba(255,68,170,0.4);--mc-c:var(--p)" onclick="navTo('dock')">
+              <div class="mod-card-icon" style="color:var(--p)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg></div>
+              <div class="mod-card-name">神经对接</div>
+              <div class="mod-card-desc">量子神经接口同步</div>
+              <div class="mod-card-badge">待机中</div>
+            </div>
+            <div class="mod-card" style="--mc:rgba(0,242,255,0.12);--mc-b:rgba(0,242,255,0.35);--mc-c:var(--c)" onclick="navTo('globe')">
+              <div class="mod-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+              <div class="mod-card-name">全球网络</div>
+              <div class="mod-card-desc">三维量子节点地球</div>
+              <div class="mod-card-badge">6节点 · 在线</div>
+            </div>
+            <div class="mod-card" style="--mc:rgba(255,204,0,0.12);--mc-b:rgba(255,204,0,0.35);--mc-c:var(--y)" onclick="navTo('proc')">
+              <div class="mod-card-icon" style="color:var(--y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              <div class="mod-card-name">进程管理</div>
+              <div class="mod-card-desc">量子进程控制中心</div>
+              <div class="mod-card-badge">12进程 · 运行</div>
+            </div>
+            <div class="mod-card" style="--mc:rgba(120,80,255,0.12);--mc-b:rgba(120,80,255,0.38);--mc-c:#aa88ff" onclick="navTo('set')">
+              <div class="mod-card-icon" style="color:#aa88ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+              <div class="mod-card-name">系统设置</div>
+              <div class="mod-card-desc">量子内核参数配置</div>
+              <div class="mod-card-badge">已安全</div>
+            </div>
+          </div>
+        </div>
+        <!-- Mini log -->
+        <div class="card" style="flex-shrink:0;display:flex;flex-direction:column;max-height:100px;overflow:hidden;cursor:pointer" onclick="navTo('set')" title="查看系统设置">
+          <div class="ctitle" style="margin-bottom:8px;padding-bottom:8px">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            系统日志
+            <span style="margin-left:auto;font-size:9px;color:rgba(0,242,255,0.4)">查看设置 ↗</span>
+          </div>
+          <div id="mini-log"></div>
+        </div>
+      </div>
+      <!-- Bottom stats row (full width) -->
+      <div class="dash-stats-row">
+        <div class="card stat-m" onclick="navTo('dock')" title="查看神经对接详情">
+          <div class="sm-lbl">神经链路稳定性 <span style="float:right;color:rgba(0,242,255,0.35);font-size:8px">↗</span></div>
+          <div class="sm-val" id="st-flux" style="color:var(--c)">89.2%</div>
+          <div class="sm-d up" id="st-fd">↑ 2.4%</div>
+        </div>
+        <div class="card stat-m" onclick="navTo('globe')" title="查看全球节点">
+          <div class="sm-lbl">活跃量子节点 <span style="float:right;color:rgba(0,242,255,0.35);font-size:8px">↗</span></div>
+          <div class="sm-val" id="st-nodes" style="color:var(--g)">1,204</div>
+          <div class="sm-d up">在线</div>
+        </div>
+        <div class="card stat-m" onclick="navTo('ai')" title="查看AI终端">
+          <div class="sm-lbl">量子通信延迟 <span style="float:right;color:rgba(0,242,255,0.35);font-size:8px">↗</span></div>
+          <div class="sm-val" id="st-lat" style="color:white">12ms</div>
+          <div class="sm-d st">稳定</div>
+        </div>
+        <div class="card stat-m" onclick="navTo('proc')" title="查看进程管理">
+          <div class="sm-lbl">系统运行时间 <span style="float:right;color:rgba(0,242,255,0.35);font-size:8px">↗</span></div>
+          <div class="sm-val" id="st-uptime" style="color:var(--y);font-size:16px">00:00:00</div>
+          <div class="sm-d st">持续运行</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI TERMINAL -->
+    <div id="panel-ai" class="panel">
+      <div class="card term-wrap">
+        <div class="ctitle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>AI 核心终端
+          <span class="ctitle-r" style="border:1px solid var(--bdr);padding:2px 9px;border-radius:3px;color:var(--dim)">模型: <span id="term-model-badge" style="color:var(--g)">qwen3.6-35b-a3b</span></span>
+        </div>
+        <div class="term-msgs" id="term-msgs">
+          <div class="tmsg ai">系统上线。AI 核心就绪...<br><span style="color:var(--dim);font-size:10px">// 通义千问大模型 · 百炼平台接入 · 图像识别API已集成<br>💡 上传图片后点击 🔍 按钮可进行物体/人脸/场景识别</span></div>
+        </div>
+        <div class="term-model-select">
+          <select id="term-model" class="t-model" onchange="changeTermModel(this.value)" title="选择模型">
+            <option value="glm-5.1">glm-5.1（智谱AI）</option>
+            <option value="qwen3.6-plus">qwen3.6-plus（Qwen3.6增强）</option>
+            <option value="qwen3.6-35b-a3b">qwen3.6-35b-a3b（Qwen3.6视觉）</option>
+            <option value="qwen3.5-35b-a3b">qwen3.5-35b-a3b（Qwen3.5视觉）</option>
+            <option value="qwen3.5-omni-plus">qwen3.5-omni-plus（Omni多模态）</option>
+          </select>
+        </div>
+        <div class="term-bar">
+          <input id="term-inp" class="term-inp" type="text" placeholder="输入指令..." autocomplete="off" spellcheck="false">
+          <div class="voice-viz" id="voice-viz">
+            <div class="voice-bar"></div>
+            <div class="voice-bar"></div>
+            <div class="voice-bar"></div>
+            <div class="voice-bar"></div>
+            <div class="voice-bar"></div>
+          </div>
+          <input type="file" id="media-input" accept="image/*,video/*,.txt,.md,.json,.js,.html,.css,.py,.java,.cpp,.c,.h" style="display:none" onchange="handleMediaSelect(event)">
+          <div class="media-preview" id="media-preview"></div>
+          <button id="term-media" class="t-media" onclick="$('media-input').click()" title="上传图片/视频/文本">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
+          <input type="file" id="media-input-2" accept="image/*,video/*,.txt,.md,.json,.js,.html,.css,.py,.java,.cpp,.c,.h" style="display:none" onchange="handleMediaSelect(event)">
+          <button id="term-milktea" class="t-milktea" onclick="$('media-input-2').click()" title="上传文件">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </button>
+          <button id="term-mic" class="t-mic" onclick="toggleVoiceInput()" title="语音输入">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button id="term-done" class="t-done" onclick="stopVoiceInput()" title="说完了">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>完成
+          </button>
+          <button id="term-go" class="t-send" onclick="termSend()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>发送
+          </button>
+        </div>
+        <div class="t-hint" id="t-hint"></div>
+      </div>
+    </div>
+
+    <!-- WEATHER -->
+    <div id="panel-wx" class="panel">
+      <div id="wx-loading" class="wx-loading">正在校准大气感知阵列...</div>
+      <div class="wx-grid" id="wx-grid" style="display:none"></div>
+    </div>
+
+    <!-- NEURAL DOCKING -->
+    <div id="panel-dock" class="p-flex panel">
+      <div class="dock-layout">
+        <div class="card dock-ctrl">
+          <div>
+            <div class="dock-title">神经对接系统</div>
+            <div class="dock-status" id="dock-st" style="color:var(--dim);margin-top:5px">待机中</div>
+          </div>
+          <div class="dock-ring" style="position:relative">
+            <svg viewBox="0 0 240 240" id="dock-svg">
+              <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="6"/>
+              <circle id="dock-arc" cx="120" cy="120" r="108" fill="none" stroke="var(--c)" stroke-width="6"
+                stroke-dasharray="678.6" stroke-dashoffset="678.6" stroke-linecap="round"
+                transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 8px var(--c));transition:stroke .4s"/>
+              <circle cx="120" cy="120" r="88" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="4"/>
+              <circle id="dock-arc2" cx="120" cy="120" r="88" fill="none" stroke="var(--g)" stroke-width="4"
+                stroke-dasharray="552.9" stroke-dashoffset="552.9" stroke-linecap="round"
+                transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 5px var(--g));transition:stroke .4s"/>
+            </svg>
+            <div class="dock-face" id="dock-face">
+              <div class="dock-pct" id="dock-pct" style="color:var(--c)">0%</div>
+              <div class="dock-phase" id="dock-phase">准备就绪</div>
+            </div>
+            <div id="dock-success" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .6s;gap:8px;z-index:10;background:rgba(0,0,0,0.55);border-radius:50%">
+              <div class="ds-ripple"></div>
+              <div class="ds-title">对接成功</div>
+              <div class="ds-sub">NEURAL LINK ESTABLISHED</div>
+            </div>
+          </div>
+          <div class="dock-dots">
+            <div class="ddot" id="dd0"></div><div class="ddot" id="dd1"></div>
+            <div class="ddot" id="dd2"></div><div class="ddot" id="dd3"></div>
+          </div>
+          <div class="dock-btns">
+            <button class="dbtn dbtn-main" id="dock-toggle" onclick="dockToggle()">开始对接</button>
+            <button class="dbtn dbtn-sec" onclick="dockReset()">重置</button>
+          </div>
+        </div>
+        <div class="card brain-card">
+          <div class="brain-title">量子神经对接进度</div>
+          <div class="brain-canvas-w">
+            <canvas id="brain-canvas" width="200" height="200"></canvas>
+            <div class="brain-overlay">
+              <div class="brain-pct-n" id="brain-pct">0%</div>
+              <div class="brain-pct-l">对接进度</div>
+            </div>
+          </div>
+          <div class="brain-stats">
+            <div class="bstat"><div class="bstat-l">突触链接</div><div class="bstat-v" id="brain-syn" style="color:var(--c)">0%</div><div class="bstat-bar"><div class="bstat-fill" id="bsyn-bar" style="width:0%;background:var(--c)"></div></div></div>
+            <div class="bstat"><div class="bstat-l">活跃节点</div><div class="bstat-v" id="brain-nd" style="color:var(--g)">0/32</div><div class="bstat-bar"><div class="bstat-fill" id="bnd-bar" style="width:0%;background:var(--g)"></div></div></div>
+            <div class="bstat"><div class="bstat-l">量子相干</div><div class="bstat-v" id="brain-co" style="color:var(--p)">0.00</div><div class="bstat-bar"><div class="bstat-fill" id="bco-bar" style="width:0%;background:var(--p)"></div></div></div>
+            <div class="bstat"><div class="bstat-l">神经带宽</div><div class="bstat-v" id="brain-bw">0 TB/s</div><div class="bstat-bar"><div class="bstat-fill" id="bbw-bar" style="width:0%;background:white"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOBE -->
+    <div id="panel-globe" class="panel p-full">
+      <div style="height:calc(100vh - 56px - 26px);display:flex;flex-direction:column;background:var(--gl)">
+        <div class="globe-hdr">
+          <div class="globe-hdr-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            三维量子节点地球
+          </div>
+          <div class="globe-hdr-right">
+            <span class="globe-hint">🖱 拖拽旋转 · 惯性阻尼</span>
+            <span id="globe-nodes-status" style="color:var(--g)">● 6 节点在线</span>
+          </div>
+        </div>
+        <div id="globe-wrap" style="flex:1;position:relative">
+          <div id="globe-container" style="width:100%;height:100%"></div>
+          <div id="globe-node-info"></div>
+          <div id="globe-nodes-list">
+            <div class="nodes-list-title">网络节点</div>
+            <div class="nodes-list-content">
+              <div class="node-item"><span class="node-dot main"></span>新东京 <span class="node-status">主节点</span></div>
+              <div class="node-item"><span class="node-dot relay"></span>纽约扇区 <span class="node-status">中继</span></div>
+              <div class="node-item"><span class="node-dot relay"></span>伦敦核心 <span class="node-status">中继</span></div>
+              <div class="node-item"><span class="node-dot relay"></span>港岛特区 <span class="node-status">中继</span></div>
+              <div class="node-item"><span class="node-dot relay"></span>旧金山 <span class="node-status">中继</span></div>
+              <div class="node-item"><span class="node-dot listen"></span>夜之城 <span class="node-status">监听</span></div>
+            </div>
+          </div>
+          <div class="globe-legend">
+            <div class="gl-row"><span class="gl-dot" style="background:var(--c);box-shadow:0 0 5px var(--c)"></span>量子节点</div>
+            <div class="gl-row"><span class="gl-dot" style="background:rgba(0,242,255,0.35)"></span>数据链路</div>
+            <div class="gl-row"><span class="gl-dot" style="background:var(--p);border-radius:0"></span>数据包流</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROCESS MONITOR -->
+    <div id="panel-proc" class="panel">
+      <div class="proc-toolbar">
+        <span class="pt-title">进程管理中心</span>
+        <button class="pbtn pbtn-g" onclick="procStartAll()">▶ 全部启动</button>
+        <button class="pbtn pbtn-d" onclick="procKillAll()">■ 全部终止</button>
+        <button class="pbtn pbtn-c" onclick="procRefresh()">↻ 刷新</button>
+      </div>
+      <div class="proc-summary">
+        <div class="card psum"><div class="psum-l">总进程数</div><div class="psum-v" id="ps-total" style="color:var(--c)">12</div></div>
+        <div class="card psum"><div class="psum-l">运行中</div><div class="psum-v" id="ps-running" style="color:var(--g)">—</div></div>
+        <div class="card psum"><div class="psum-l">内存占用</div><div class="psum-v" id="ps-mem" style="color:white">—</div></div>
+        <div class="card psum"><div class="psum-l">量子线程</div><div class="psum-v" id="ps-threads" style="color:var(--p)">—</div></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table class="ptable" id="proc-table">
+            <thead><tr>
+              <th><input type="checkbox" id="proc-all" onchange="procSelAll(this)" style="cursor:pointer;accent-color:var(--c)"></th>
+              <th>PID</th><th>进程名称</th><th>CPU 占用</th><th>内存</th><th>线程</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody id="proc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="panel-set" class="panel">
+      <div class="set-grid">
+        <div class="card set-card">
+          <div class="set-hdr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>/etc/aetheris/sys.conf</div>
+          <div class="set-warn">警告：修改核心参数可能导致内核崩溃。</div>
+          <div class="set-list" id="set-list"></div>
+          <div class="set-acts">
+            <button class="sbtn sbtn-r" onclick="setAct('purge')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>执行内存清除</button>
+            <button class="sbtn sbtn-g" onclick="setAct('rebuild')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>重建神经索引</button>
+            <button class="sbtn sbtn-y" onclick="setAct('scan')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>量子漏洞扫描</button>
+          </div>
+        </div>
+        <div class="card con-card">
+          <div class="con-hdr"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>ttyS0 — root 控制台</div>
+          <div class="con-body" id="con-body">
+            <div class="lc">未来AI量子操作系统 v9.4.2 (ttyS0)</div>
+            <div class="lc">登录: root · 上次登录: 已验证</div>
+            <div class="lk">root@quantum:~# ./config_tool</div>
+            <div class="lc">载入量子内核模块... <span class="lo">完成</span></div>
+            <div class="lc">等待用户覆写...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <div id="statusbar">
+    <div class="sb-i">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+      <span>量子核心</span><span class="sb-v sb-ok">在线</span>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-i clickable" onclick="navTo('proc')" title="查看进程管理">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>CPU</span><span class="sb-v" id="sb-cpu">—</span>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-i clickable" onclick="navTo('proc')" title="查看进程管理">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span>内存</span><span class="sb-v" id="sb-mem">—</span>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-i clickable" onclick="navTo('globe')" title="查看全球节点">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>节点</span><span class="sb-v sb-ok" id="sb-nodes">6/6</span>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-i clickable" onclick="navTo('dock')" title="神经对接状态" id="sb-dock-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+      <span>神经链路</span><span class="sb-v sb-ok" id="sb-neural">待机</span>
+    </div>
+    <div class="sb-sp"></div>
+    <div class="sb-i"><span id="sb-alert" class="sb-warn" style="display:none"></span></div>
+    <div class="sb-sep"></div>
+    <div class="sb-i clickable" onclick="navTo('set')" title="系统设置">
+      <span>加密: <span class="sb-v">量子-RSA 4096</span></span>
+    </div>
+  </div>
+</div><!-- /app -->
+
+<script>
+/* ══════════════ GLOBAL STATE ══════════════ */
+const APP_START = Date.now();
+const API_CFG = {
+  provider: 'alibaba',
+  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+  apiKey: localStorage.getItem('aq_api_key') || '',
+  model: localStorage.getItem('aq_model') || 'qwen3.6-35b-a3b'
+};
+
+/* ══════════════ UTILITIES ══════════════ */
+function $(id){ return document.getElementById(id); }
+const MAX_TOASTS=4;
+function toast(title, msg, type='info'){
+  const icons={info:'◈',success:'◉',warn:'⚠'};
+  const container=$('toasts');
+  // Collapse oldest if at max
+  if(container.children.length>=MAX_TOASTS){
+    const oldest=container.firstChild;
+    if(oldest){oldest.classList.add('out');setTimeout(()=>oldest.remove(),250);}
+  }
+  const el=document.createElement('div');
+  el.className=`toast toast-${type}`;
+  el.innerHTML=`<div class="toast-icon">${icons[type]||'◈'}</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div><span class="toast-x" onclick="dismissToast(this)">×</span>`;
+  // Click anywhere on toast to dismiss
+  el.addEventListener('click', function(e){ if(!e.target.classList.contains('toast-x')) dismissToast(el.querySelector('.toast-x')); });
+  container.appendChild(el);
+  $('notif-dot').classList.add('show');
+  const timer=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);},5500);
+  el._timer=timer;
+}
+function dismissToast(btn){
+  const el=btn.closest('.toast');
+  if(!el)return;
+  el.classList.add('out');
+  setTimeout(()=>el.remove(),280);
+}
+function clog(txt,type='lc'){
+  const b=$('con-body'); if(!b) return;
+  const d=document.createElement('div');
+  d.className=type; d.textContent=txt;
+  b.appendChild(d); b.scrollTop=b.scrollHeight;
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+/* ══════════════ BOOT ══════════════ */
+(function boot(){
+  const hexEl=$('boot-hex');
+  const H='0123456789ABCDEF +-*/<>|!#@%^&~:;.,_';
+  let h=''; for(let i=0;i<900;i++){h+=(Math.random()>.45?H[~~(Math.random()*H.length)]:' ');if(i%46===45)h+='\n';}
+  hexEl.textContent=h;
+  // Animate hex chars efficiently
+  let hexChars=h.split('');
+  setInterval(()=>{
+    for(let k=0;k<3;k++){
+      const idx=~~(Math.random()*hexChars.length);
+      hexChars[idx]=H[~~(Math.random()*H.length)];
+    }
+    hexEl.textContent=hexChars.join('');
+  },120);
+
+  // Boot particle system
+  const bpc=$('boot-particles');
+  if(bpc){
+    bpc.width=window.innerWidth; bpc.height=window.innerHeight;
+    const bctx=bpc.getContext('2d');
+    const bps=Array.from({length:60},()=>({
+      x:Math.random()*bpc.width, y:Math.random()*bpc.height,
+      vx:(Math.random()-.5)*.4, vy:-.3-Math.random()*.6,
+      size:Math.random()*1.5+.5, alpha:Math.random()*.5+.1,
+      color:Math.random()>.5?'0,242,255':'0,255,170'
+    }));
+    (function bpLoop(){
+      bctx.clearRect(0,0,bpc.width,bpc.height);
+      bps.forEach(p=>{
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.y<-5){ p.y=bpc.height+5; p.x=Math.random()*bpc.width; }
+        bctx.beginPath(); bctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        bctx.fillStyle=`rgba(${p.color},${p.alpha})`; bctx.fill();
+      });
+      requestAnimationFrame(bpLoop);
+    })();
+  }
+
+  const BOOT_LINES=[
+    ['> 初始化量子处理核心 (128核)...','完成'],
+    ['> 载入神经网络驱动层...','完成'],
+    ['> 建立量子纠缠通信协议...','完成'],
+    ['> 激活全球节点网格 (6/6)...','完成'],
+    ['> 校准大气感知阵列...','完成'],
+    ['> 初始化 AI 推理引擎...','完成'],
+    ['> 同步量子时钟基准...','完成'],
+    ['> 加载生物识别模块...','完成'],
+  ];
+
+  const fill=$('bfill'), pct=$('bpct'), linesEl=$('blines');
+  setTimeout(()=>{ fill.style.width='100%'; let p=0; const iv=setInterval(()=>{p=Math.min(100,p+2);pct.textContent=p+'%';if(p>=100)clearInterval(iv);},30); }, 1200);
+
+  BOOT_LINES.forEach((ln,i)=>{
+    const div=document.createElement('div');
+    div.className='boot-ln';
+    div.innerHTML=`${ln[0]} <span style="color:var(--c)">[${ln[1]}]</span>`;
+    linesEl.appendChild(div);
+    setTimeout(()=>div.classList.add('show'), 1400+i*300);
+  });
+
+  // After all lines, start face scan
+  const faceScanDelay = 1400 + BOOT_LINES.length*300 + 500;
+  setTimeout(startFaceScan, faceScanDelay);
+})();
+
+/* ══════════════ SCI-FI FACE SCAN EFFECT ══════════════ */
+function startFaceScan(){
+  const boot=$('boot'), fs=$('face-scan');
+  boot.classList.add('out');
+  setTimeout(()=>{ boot.remove(); fs.style.display='flex'; runSciFiFaceScan(); }, 600);
+}
+
+function runSciFiFaceScan(){
+  const canvas=$('fs-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=380, H=460;
+  let progress=0, scanComplete=false, rafId=null;
+  let time=0;
+  
+  const particles=[];
+  const hexLines=[];
+  const scanDots=[];
+  
+  for(let i=0;i<80;i++){
+    particles.push({
+      x:Math.random()*W,
+      y:Math.random()*H,
+      vx:(Math.random()-0.5)*0.8,
+      vy:(Math.random()-0.5)*0.8,
+      size:Math.random()*2+0.5,
+      alpha:Math.random()*0.5+0.2,
+      color:Math.random()>0.5?'0,242,255':'0,255,170'
+    });
+  }
+  
+  for(let i=0;i<12;i++){
+    hexLines.push({
+      y:Math.random()*H,
+      speed:0.3+Math.random()*0.5,
+      alpha:0.1+Math.random()*0.2
+    });
+  }
+  
+  for(let i=0;i<6;i++){
+    scanDots.push({
+      angle:Math.random()*Math.PI*2,
+      radius:80+i*25,
+      speed:0.01+Math.random()*0.01,
+      alpha:0.3+Math.random()*0.3
+    });
+  }
+  
+  function drawHexGrid(offset){
+    ctx.strokeStyle='rgba(0,242,255,0.03)';
+    ctx.lineWidth=0.5;
+    const size=20;
+    for(let row=-1;row<H/size+2;row++){
+      for(let col=-1;col<W/size+2;col++){
+        const x=col*size*1.5+offset;
+        const y=row*size*1.732+((col%2)*size*0.866);
+        ctx.beginPath();
+        for(let i=0;i<6;i++){
+          const angle=i*Math.PI/3;
+          const px=x+Math.cos(angle)*size*0.5;
+          const py=y+Math.sin(angle)*size*0.5;
+          if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+  }
+  
+  function drawCircularScan(){
+    const cx=W/2, cy=H/2;
+    const scanY=20+(progress/100)*(H-40);
+    const scanWidth=60+Math.sin(time*3)*10;
+    
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,scanY-scanWidth/2,W,scanWidth);
+    ctx.clip();
+    
+    for(let i=0;i<30;i++){
+      const angle=(i/30)*Math.PI*2+time*0.5;
+      const r=100+i*8;
+      ctx.beginPath();
+      ctx.arc(cx,cy,r,angle,angle+Math.PI*0.3);
+      ctx.strokeStyle=`rgba(0,242,255,${0.4-i/60})`;
+      ctx.lineWidth=1;
+      ctx.shadowColor='#00f2ff';
+      ctx.shadowBlur=10;
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.shadowBlur=0;
+    
+    const grad=ctx.createLinearGradient(0,scanY-scanWidth,0,scanY+scanWidth);
+    grad.addColorStop(0,'transparent');
+    grad.addColorStop(0.5,`rgba(0,242,255,${0.15+0.05*Math.sin(time*4)})`);
+    grad.addColorStop(1,'transparent');
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,scanY-scanWidth,W,scanWidth*2);
+    
+    ctx.beginPath();
+    ctx.moveTo(0,scanY);
+    ctx.lineTo(W,scanY);
+    ctx.strokeStyle=`rgba(0,255,170,${0.6+0.2*Math.sin(time*5)})`;
+    ctx.lineWidth=2;
+    ctx.shadowColor='#00ffaa';
+    ctx.shadowBlur=20;
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    
+    ctx.fillStyle='rgba(0,242,255,0.9)';
+    ctx.fillRect(20,scanY-4,25,8);
+    ctx.fillRect(W-45,scanY-4,25,8);
+    
+    ctx.fillStyle='rgba(0,242,255,0.7)';
+    ctx.font='9px Share Tech Mono';
+    ctx.fillText(`SCAN ${Math.floor(progress)}%`,30,scanY+4);
+    ctx.fillText(`DEPTH: ${(progress*0.04).toFixed(2)}mm`,W-100,scanY+4);
+  }
+  
+  function drawRotatingRings(){
+    const cx=W/2, cy=H/2;
+    scanDots.forEach((dot,idx)=>{
+      dot.angle+=dot.speed;
+      const x=cx+Math.cos(dot.angle)*dot.radius;
+      const y=cy+Math.sin(dot.angle)*dot.radius;
+      
+      ctx.beginPath();
+      ctx.arc(x,y,3,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,242,255,${dot.alpha})`;
+      ctx.shadowColor='#00f2ff';
+      ctx.shadowBlur=8;
+      ctx.fill();
+      
+      ctx.beginPath();
+      ctx.arc(x,y,6+2*Math.sin(time*3+idx),0,Math.PI*2);
+      ctx.strokeStyle=`rgba(0,255,170,${dot.alpha*0.4})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+    });
+    
+    ctx.shadowBlur=0;
+    
+    for(let i=0;i<4;i++){
+      const r=60+i*25;
+      const rot=time*(0.3+i*0.1)*(i%2===0?1:-1);
+      ctx.beginPath();
+      ctx.arc(cx,cy,r,rot,rot+Math.PI*1.5);
+      ctx.strokeStyle=`rgba(0,242,255,${0.15-i/20})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+    
+    ctx.beginPath();
+    ctx.arc(cx,cy,200,0,Math.PI*2);
+    ctx.strokeStyle='rgba(0,242,255,0.08)';
+    ctx.lineWidth=0.5;
+    ctx.setLineDash([5,10]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  
+  function drawFaceOutline(){
+    const cx=W/2, cy=H/2;
+    const faceWidth=140, faceHeight=200;
+    
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(Math.sin(time*0.5)*0.03);
+    
+    ctx.beginPath();
+    ctx.ellipse(0,-30,faceWidth*0.5,faceHeight*0.4,0,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(0,242,255,${0.2+0.1*Math.sin(time*2)})`;
+    ctx.lineWidth=1;
+    ctx.shadowColor='#00f2ff';
+    ctx.shadowBlur=15;
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.ellipse(0,faceHeight*0.15,faceWidth*0.35,faceHeight*0.25,0,0,Math.PI*2);
+    ctx.strokeStyle='rgba(0,255,170,0.15)';
+    ctx.shadowColor='#00ffaa';
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.moveTo(-faceWidth*0.4,faceHeight*0.3);
+    ctx.quadraticCurveTo(-faceWidth*0.45,faceHeight*0.45,-faceWidth*0.25,faceHeight*0.5);
+    ctx.quadraticCurveTo(0,faceHeight*0.58,faceWidth*0.25,faceHeight*0.5);
+    ctx.quadraticCurveTo(faceWidth*0.45,faceHeight*0.45,faceWidth*0.4,faceHeight*0.3);
+    ctx.strokeStyle='rgba(0,242,255,0.25)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+    
+    ctx.shadowBlur=0;
+    
+    const eyeY=-50;
+    const eyeSpacing=55;
+    const eyeWidth=35;
+    
+    for(let side=-1;side<=1;side+=2){
+      const eyeX=side*eyeSpacing;
+      
+      ctx.beginPath();
+      ctx.ellipse(eyeX,eyeY,eyeWidth,20,0,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(0,242,255,${0.3+0.15*Math.sin(time*3+side)})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.ellipse(eyeX,eyeY,eyeWidth*0.6,15,0,0,Math.PI*2);
+      ctx.strokeStyle='rgba(0,255,170,0.2)';
+      ctx.stroke();
+      
+      const pupilPulse=8+Math.sin(time*4)*2;
+      ctx.beginPath();
+      ctx.arc(eyeX,eyeY,pupilPulse,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,242,255,${0.4+0.2*Math.sin(time*5)})`;
+      ctx.shadowColor='#00f2ff';
+      ctx.shadowBlur=20;
+      ctx.fill();
+      ctx.shadowBlur=0;
+      
+      ctx.beginPath();
+      ctx.arc(eyeX-3,eyeY-3,3,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,0.8)';
+      ctx.fill();
+    }
+    
+    const noseY=20;
+    ctx.beginPath();
+    ctx.moveTo(0,noseY-40);
+    ctx.lineTo(-15,noseY);
+    ctx.lineTo(0,noseY+10);
+    ctx.lineTo(15,noseY);
+    ctx.closePath();
+    ctx.strokeStyle='rgba(0,242,255,0.25)';
+    ctx.stroke();
+    
+    const lipY=80;
+    ctx.beginPath();
+    ctx.ellipse(0,lipY,40,15,0,0,Math.PI);
+    ctx.strokeStyle=`rgba(0,255,170,${0.3+0.1*Math.sin(time*2)})`;
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0,lipY+5,35,10,0,Math.PI,Math.PI*2);
+    ctx.strokeStyle='rgba(0,242,255,0.2)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+    
+    ctx.restore();
+  }
+  
+  function drawParticles(){
+    particles.forEach(p=>{
+      p.x+=p.vx;
+      p.y+=p.vy;
+      if(p.x<0)p.x=W;
+      if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;
+      if(p.y>H)p.y=0;
+      
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+    });
+  }
+  
+  function drawTechOverlay(){
+    ctx.strokeStyle='rgba(0,242,255,0.15)';
+    ctx.lineWidth=0.5;
+    
+    for(let i=0;i<5;i++){
+      const x=30+i*75;
+      ctx.beginPath();
+      ctx.moveTo(x,0);
+      ctx.lineTo(x,H);
+      ctx.stroke();
+    }
+    for(let i=0;i<4;i++){
+      const y=40+i*110;
+      ctx.beginPath();
+      ctx.moveTo(0,y);
+      ctx.lineTo(W,y);
+      ctx.stroke();
+    }
+    
+    ctx.fillStyle='rgba(0,242,255,0.4)';
+    ctx.font='8px Share Tech Mono';
+    ctx.fillText('SYS.QUANTUM.v9.4.2',15,15);
+    ctx.fillText('BIOMETRIC_AUTH',W-100,15);
+    ctx.fillText('NODE://LOCAL.HOST',15,H-10);
+    ctx.fillText(`UPTIME: ${(time%1000).toFixed(1)}s`,W-100,H-10);
+    
+    ctx.strokeStyle='rgba(0,242,255,0.3)';
+    ctx.lineWidth=2;
+    ctx.strokeRect(10,10,W-20,H-20);
+    
+    ctx.fillStyle='rgba(0,242,255,0.5)';
+    ctx.fillRect(10,10,8,8);
+    ctx.fillRect(W-18,10,8,8);
+    ctx.fillRect(10,H-18,8,8);
+    ctx.fillRect(W-18,H-18,8,8);
+  }
+  
+  function drawDataStreams(){
+    const streams=[
+      {x:15,y:80,label:'BIO-SIGNAL',val:()=>`${(Math.random()*20+80).toFixed(1)} MHz`},
+      {x:15,y:140,label:'QUANTUM-ENT',val:()=>`${(Math.random()*5+95).toFixed(1)}%`},
+      {x:15,y:200,label:'NEURAL-DEN',val:()=>`L${Math.floor(Math.random()*3+7)}-${Math.floor(Math.random()*9000+1000)}`},
+      {x:15,y:260,label:'SYNC-STATUS',val:()=>Math.random()>0.1?'LOCKED':'SYNCING'},
+    ];
+    
+    streams.forEach((s,i)=>{
+      ctx.fillStyle='rgba(0,242,255,0.5)';
+      ctx.font='8px Share Tech Mono';
+      ctx.fillText(s.label,15,s.y);
+      
+      const flicker=0.7+Math.sin(time*5+i)*0.3;
+      ctx.fillStyle=`rgba(0,255,170,${flicker})`;
+      ctx.fillText(s.val(),15,s.y+12);
+    });
+  }
+  
+  function draw(){
+    time+=0.016;
+    
+    ctx.fillStyle='rgba(0,8,15,0.15)';
+    ctx.fillRect(0,0,W,H);
+    
+    drawHexGrid(time*10%30);
+    drawParticles();
+    drawRotatingRings();
+    drawFaceOutline();
+    drawCircularScan();
+    drawTechOverlay();
+    drawDataStreams();
+    
+    if(scanComplete){
+      ctx.fillStyle=`rgba(0,255,170,${0.03+0.02*Math.sin(time*3)})`;
+      ctx.fillRect(0,0,W,H);
+      
+      ctx.fillStyle='rgba(0,255,170,0.8)';
+      ctx.font='12px Share Tech Mono';
+      ctx.textAlign='center';
+      ctx.fillText('● QUANTUM ENCRYPTION COMPLETE',W/2,H-50);
+      ctx.fillText('● BIOMETRIC AUTHENTICATION SUCCESS',W/2,H-35);
+      ctx.textAlign='left';
+    }
+  }
+  
+  function animLoop(){draw();rafId=requestAnimationFrame(animLoop);}
+  animLoop();
+  
+  const STEPS=[
+    {delay:400,  id:'fd0',v:'✓ 扫描中',  prog:18},
+    {delay:1200, id:'fd1',v:'✓ 已捕获',   prog:38},
+    {delay:2000, id:'fd2',v:'✓ 匹配中',   prog:58},
+    {delay:2800, id:'fd3',v:'✓ 验证中',   prog:78},
+    {delay:3500, id:'fd4',v:'✓ 完成',    prog:100},
+  ];
+  const STATUS=[
+    {delay:400,  txt:'正在建立量子加密通道...', col:'var(--c)'},
+    {delay:1200, txt:'正在扫描面部生物特征...',  col:'var(--c)'},
+    {delay:2000, txt:'正在匹配神经纹路数据库...', col:'var(--c)'},
+    {delay:2800, txt:'正在验证量子DNA序列...',  col:'var(--y)'},
+    {delay:3500, txt:'身份验证成功 ✓',          col:'var(--g)'},
+  ];
+  
+  let targetProg=0;
+  const progIv=setInterval(()=>{
+    if(progress<targetProg) progress=Math.min(targetProg,progress+0.8);
+    const pe=$('fs-pct'),be=$('fs-bar-fill');
+    if(pe)pe.textContent=Math.floor(progress)+'%';
+    if(be)be.style.width=progress+'%';
+    if(progress>=100)clearInterval(progIv);
+  },20);
+  
+  STEPS.forEach(s=>{
+    setTimeout(()=>{
+      targetProg=s.prog;
+      const row=$(s.id);if(row){row.classList.add('lit');$(s.id+'v').textContent=s.v;}
+    },s.delay);
+  });
+  STATUS.forEach(s=>{
+    setTimeout(()=>{
+      const st=$('fs-status');if(st){st.textContent=s.txt;st.style.color=s.col;}
+    },s.delay);
+  });
+  
+  setTimeout(()=>{
+    scanComplete=true;
+    cancelAnimationFrame(rafId);
+    
+    ctx.fillStyle='rgba(0,10,20,0.95)';
+    ctx.fillRect(0,0,W,H);
+    
+    for(let i=0;i<5;i++){
+      const radius=50+i*40;
+      ctx.beginPath();
+      ctx.arc(W/2,H/2,radius,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(0,255,170,${0.5-i/10})`;
+      ctx.lineWidth=2;
+      ctx.shadowColor='#00ffaa';
+      ctx.shadowBlur=20;
+      ctx.stroke();
+    }
+    
+    ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(0,255,170,0.9)';
+    ctx.font='14px Orbitron';
+    ctx.textAlign='center';
+    ctx.fillText('✓ 身份验证通过',W/2,H/2-20);
+    ctx.font='10px Share Tech Mono';
+    ctx.fillStyle='rgba(0,242,255,0.7)';
+    ctx.fillText('QUANTUM BIOMETRIC AUTH SUCCESS',W/2,H/2+10);
+    ctx.fillText('WELCOME BACK, OPERATOR',W/2,H/2+30);
+    ctx.textAlign='left';
+    
+    $('fs-confirm').classList.add('show');
+    setTimeout(()=>$('fs-welcome').classList.add('show'),600);
+    setTimeout(()=>launchOS(),2000);
+  },4000);
+}
+
+function launchOS(){
+  $('face-scan').style.opacity='0';
+  $('face-scan').style.transition='opacity .7s';
+  setTimeout(()=>{
+    $('face-scan').remove();
+    $('app').classList.add('ready');
+    onAppReady();
+  }, 700);
+}
+
+function onAppReady(){
+  initClock();
+  initDashboard();
+  initProcessMonitor();
+  initSettings();
+  startRandomEvents();
+  loadAPI();
+  initTermModel();
+  setTimeout(()=>toast('系统启动完成','所有量子核心模块已上线。','success'), 300);
+  setTimeout(()=>toast('身份验证通过','量子操作员身份已确认。','success'), 1500);
+}
+
+/* ══════════════ NAVIGATION ══════════════ */
+function sw(id, btn){
+  // Hide all panels
+  document.querySelectorAll('.panel').forEach(p=>{
+    p.classList.remove('active');
+    p.style.display='none';
+  });
+  // Update nav tabs
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  // Show target panel
+  const p=$('panel-'+id);
+  if(p){
+    p.style.display='';
+    p.classList.add('active');
+  }
+  // Activate nav button
+  if(btn){
+    btn.classList.add('active');
+  } else {
+    // Find and activate the corresponding nav-tab
+    const navTabs = document.querySelectorAll('.nav-tab');
+    navTabs.forEach(tab => {
+      if(tab.getAttribute('onclick') && tab.getAttribute('onclick').includes("'"+id+"'")){
+        tab.classList.add('active');
+      }
+    });
+  }
+  // Update breadcrumb header
+  updateBreadcrumb(id);
+  if(id==='globe') setTimeout(initGlobe, 80);
+  if(id==='wx' && !wxLoaded) loadWeather();
+  if(id==='dash') setTimeout(resizeChart, 40);
+  if(id==='dock') setTimeout(()=>{ brainLoop(); drawBrain(brainPct); }, 100);
+}
+
+function navTo(id){
+  sw(id, null);
+}
+
+// Breadcrumb / back-button logic
+const MODULE_NAMES={dash:'仪表盘',ai:'AI终端',wx:'大气感知',dock:'神经对接',globe:'全球网络',proc:'进程管理',set:'系统设置'};
+function updateBreadcrumb(id){
+  const bc=$('hdr-breadcrumb');
+  const back=$('hdr-back');
+  if(id==='dash'){
+    if(bc) bc.textContent='';
+    if(back) back.style.display='none';
+  } else {
+    if(bc) bc.textContent='/ '+( MODULE_NAMES[id]||id );
+    if(back) back.style.display='flex';
+  }
+}
+
+document.addEventListener('keydown', e=>{
+  if(!e.ctrlKey) return;
+  const m={'1':'dash','2':'ai','3':'wx','4':'dock','5':'globe','6':'proc','7':'set'};
+  if(m[e.key]){ e.preventDefault(); navTo(m[e.key]); }
+});
+
+/* ══════════════ CLOCK ══════════════ */
+function initClock(){
+  const tick=()=>{
+    const n=new Date();
+    $('hdr-clock').textContent=n.toTimeString().slice(0,8);
+    const e=Math.floor((Date.now()-APP_START)/1000);
+    const h=String(~~(e/3600)).padStart(2,'0'), m=String(~~(e%3600/60)).padStart(2,'0'), s=String(e%60).padStart(2,'0');
+    const up=$('map-uptime'); if(up) up.textContent=`运行: ${h}:${m}:${s}`;
+    const upStat=$('st-uptime'); if(upStat) upStat.textContent=`${h}:${m}:${s}`;
+  };
+  tick(); setInterval(tick,1000);
+  setInterval(()=>{ $('sb-cpu').textContent=(35+Math.random()*25).toFixed(1)+'%'; }, 2000);
+}
+
+function clearNotif(){ $('notif-dot').classList.remove('show'); }
+
+/* ══════════════ DASHBOARD CHARTS ══════════════ */
+const CLEN=80;
+const cData={ cpu:Array.from({length:CLEN},(_,i)=>30+Math.sin(i*.3)*20+Math.random()*12), mem:Array.from({length:CLEN},()=>55+Math.random()*14), net:Array.from({length:CLEN},(_,i)=>15+Math.abs(Math.sin(i*.4))*45+Math.random()*10) };
+const gaugeVals={cpu:42,mem:68,net:23};
+let chartTimer=null;
+
+function initDashboard(){
+  resizeChart(); startChart(); initGauges(); startDashStats(); startMiniLog();
+}
+function resizeChart(){
+  const c=$('sys-chart'); if(!c) return;
+  c.width=c.parentElement.clientWidth-42; c.height=130;
+  drawChart();
+}
+function startChart(){
+  clearInterval(chartTimer);
+  chartTimer=setInterval(()=>{
+    const t=Date.now()/1000;
+    cData.cpu.push(Math.max(5,Math.min(98,40+Math.sin(t*.7)*25+Math.random()*12-6)));
+    cData.mem.push(Math.max(10,Math.min(90,60+Math.sin(t*.2)*14+Math.random()*6-3)));
+    cData.net.push(Math.max(0,Math.min(100,20+Math.abs(Math.sin(t*1.1))*50+Math.random()*10)));
+    cData.cpu.shift();cData.mem.shift();cData.net.shift();
+    requestAnimationFrame(drawChart);
+  },250);
+}
+function drawChart(){
+  const c=$('sys-chart'); if(!c||!c.width) return;
+  const ctx=c.getContext('2d'), W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,242,255,0.05)';ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H/4*i);ctx.lineTo(W,H/4*i);ctx.stroke();}
+  const series=[{d:cData.cpu,s:'#00f2ff',f:'rgba(0,242,255,0.07)'},{d:cData.mem,s:'#00ffaa',f:'rgba(0,255,170,0.06)'},{d:cData.net,s:'#ff44aa',f:'rgba(255,68,170,0.06)'}];
+  series.forEach(({d,s,f})=>{
+    const step=W/(CLEN-1);
+    ctx.beginPath();d.forEach((v,i)=>{const x=i*step,y=H-(v/100)*H;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.lineTo((d.length-1)*step,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=f;ctx.fill();
+    ctx.beginPath();d.forEach((v,i)=>{const x=i*step,y=H-(v/100)*H;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.strokeStyle=s;ctx.lineWidth=1.5;ctx.shadowColor=s;ctx.shadowBlur=3;ctx.stroke();ctx.shadowBlur=0;
+  });
+}
+function initGauges(){
+  const wrap=$('gauges-wrap'); wrap.innerHTML='';
+  [['g-cpu','处理器','#00f2ff','gv-cpu','gs-cpu'],['g-mem','内存','#00ffaa','gv-mem','gs-mem'],['g-net','网络','#ff44aa','gv-net','gs-net']].forEach(([id,lbl,color,vid,sid])=>{
+    const r=26,circ=2*Math.PI*r;
+    const v=gaugeVals[lbl==='处理器'?'cpu':lbl==='内存'?'mem':'net'];
+    const targetMod={'处理器':'proc','内存':'proc','网络':'globe'};
+    const row=document.createElement('div');row.className='gauge-row';
+    row.title=`查看 ${lbl==='网络'?'全球节点':'进程管理'} ↗`;
+    row.onclick=()=>navTo(targetMod[lbl]||'proc');
+    row.innerHTML=`<svg class="gauge-svg" width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="${r}" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5"/><circle id="${id}" cx="31" cy="31" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ*(1-v/100)).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 31 31)" style="filter:drop-shadow(0 0 3px ${color});transition:stroke-dashoffset .8s ease"/></svg><div class="g-info"><div class="g-lbl">${lbl}</div><div class="g-val" id="${vid}" style="color:${color}">${v}%</div><div class="g-sub" id="${sid}">正常</div></div>`;
+    wrap.appendChild(row);
+  });
+}
+function updateGauges(cpu,mem,net){
+  const u=(id,vid,sid,val,r)=>{
+    const c=2*Math.PI*r, el=$(id), ve=$(vid), se=$(sid);
+    if(el)el.style.strokeDashoffset=(c*(1-val/100)).toFixed(1);
+    if(ve)ve.textContent=val.toFixed(1)+'%';
+    if(se)se.textContent=val>80?'高负载':val>50?'中等':'正常';
+  };
+  u('g-cpu','gv-cpu','gs-cpu',cpu,26); u('g-mem','gv-mem','gs-mem',mem,26); u('g-net','gv-net','gs-net',net,26);
+}
+function startDashStats(){
+  setInterval(()=>{
+    gaugeVals.cpu=Math.max(5,Math.min(95,gaugeVals.cpu+(Math.random()*7-3.5)));
+    gaugeVals.mem=Math.max(20,Math.min(90,gaugeVals.mem+(Math.random()*4-2)));
+    gaugeVals.net=Math.max(0,Math.min(100,gaugeVals.net+(Math.random()*18-9)));
+    updateGauges(gaugeVals.cpu,gaugeVals.mem,gaugeVals.net);
+    const fl=(85+Math.random()*8).toFixed(1);
+    const d=(Math.random()*4-1).toFixed(1);
+    const fe=$('st-fd'); const sv=$('st-flux');
+    if(sv)sv.textContent=fl+'%';
+    if(fe){fe.textContent=(parseFloat(d)>=0?'↑ ':'↓ ')+Math.abs(d)+'%';fe.className='sm-d '+(parseFloat(d)>=0?'up':'dn');}
+    if($('st-lat'))$('st-lat').textContent=(8+~~(Math.random()*10))+'ms';
+    if($('st-nodes'))$('st-nodes').textContent=(1190+~~(Math.random()*30)).toLocaleString();
+    if($('sb-cpu'))$('sb-cpu').textContent=gaugeVals.cpu.toFixed(1)+'%';
+    if($('sb-mem'))$('sb-mem').textContent=(5.8+Math.random()*.8).toFixed(1)+' GB';
+  },2500);
+}
+const MINI_LOGS=[['检测到量子振荡异常，已自动修正','lc'],['神经链路节点 #7 重新同步完成','lo'],['AI 核心内存整理完成，释放 2.1 GB','lo'],['加密密钥轮换完成 [量子-RSA-4096]','lo'],['检测到未知探测信号，已屏蔽','lw'],['量子隧道 #3 带宽恢复正常','lo'],['后台进程 ghost-protocol 唤醒','lc'],['全息渲染器帧率优化至 144fps','lc']];
+let logIdx=0;
+function startMiniLog(){
+  const add=()=>{
+    const e=MINI_LOGS[logIdx%MINI_LOGS.length];logIdx++;
+    const el=$('mini-log'); if(!el) return;
+    const d=document.createElement('div');
+    d.className=e[1]; const now=new Date().toTimeString().slice(0,8);
+    d.textContent=`[${now}] ${e[0]}`; d.style.animation='panelIn .3s ease both';
+    el.insertBefore(d,el.firstChild); while(el.children.length>4)el.removeChild(el.lastChild);
+  };
+  add(); setInterval(add,4000);
+}
+window.addEventListener('resize',resizeChart);
+
+/* ══════════════ API MANAGER ══════════════ */
+function loadAPI(){
+  const ki=$('api-key-inp'), mi=$('api-model'), ui=$('api-url-inp');
+  if(ki) ki.value=API_CFG.apiKey;
+  if(mi) mi.value=API_CFG.model;
+  if(ui) ui.value=API_CFG.baseUrl;
+  if($('term-model-badge')) $('term-model-badge').textContent=API_CFG.model;
+}
+function toggleApiModal(){
+  const m = document.getElementById('api-modal');
+  if(!m) return;
+  if(m.classList.contains('open')){
+    m.classList.remove('open');
+  } else {
+    m.classList.add('open');
+    loadAPI();
+  }
+}
+// Close modal when clicking outside
+document.addEventListener('click',e=>{
+  const m=$('api-modal');
+  if(!m) return;
+  if(m.classList.contains('open')){
+    // Check if click is outside the modal panel
+    const panel=m.querySelector('.api-panel');
+    if(panel && !panel.contains(e.target) && !e.target.closest('[onclick*="toggleApiModal"]')){
+      m.classList.remove('open');
+    }
+  }
+});
+function apiSave(){
+  const prov=$('api-provider').value;
+  const key=$('api-key-inp').value.trim();
+  const model=$('api-model').value;
+  let url=$('api-url-inp').value.trim();
+  if(prov==='alibaba') url='https://dashscope.aliyuncs.com/compatible-mode/v1';
+  API_CFG.provider=prov; API_CFG.apiKey=key; API_CFG.model=model; API_CFG.baseUrl=url;
+  localStorage.setItem('aq_api_key',key); localStorage.setItem('aq_model',model);
+  if($('term-model-badge')) $('term-model-badge').textContent=model;
+  const st=$('api-status'); st.style.color='var(--g)'; st.textContent='✓ 配置已保存';
+  toast('API 配置已更新','接口配置保存成功。','success');
+  setTimeout(()=>{ $('api-modal').classList.remove('open'); },1200);
+}
+async function apiTest(){
+  if(!API_CFG.apiKey){ const st=$('api-status');st.style.color='var(--p)';st.textContent='✗ 请先填写 API 密钥';return; }
+  const st=$('api-status');st.style.color='var(--c)';st.textContent='测试连接中...';
+  try{
+    const r=await fetch(`${API_CFG.baseUrl}/chat/completions`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${API_CFG.apiKey}`},body:JSON.stringify({model:API_CFG.model,max_tokens:5,messages:[{role:'user',content:'ping'}]})});
+    if(r.ok||r.status===400){st.style.color='var(--g)';st.textContent='✓ 连接成功';}
+    else{st.style.color='var(--p)';st.textContent=`✗ 错误 ${r.status}`;}
+  }catch(e){st.style.color='var(--p)';st.textContent='✗ 网络连接失败';}
+}
+document.getElementById('api-provider')?.addEventListener('change',function(){ $('api-url-inp').value=this.value==='alibaba'?'https://dashscope.aliyuncs.com/compatible-mode/v1':''; });
+
+/* ══════════════ AI TERMINAL ══════════════ */
+const termHist=[], termCmds=[];let termIdx=-1,termBusy=false;
+$('term-inp').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){termSend();return;}
+  if(e.key==='ArrowUp'){e.preventDefault();termIdx=Math.min(termIdx+1,termCmds.length-1);$('term-inp').value=termCmds[termCmds.length-1-termIdx]||'';}
+  if(e.key==='ArrowDown'){e.preventDefault();termIdx=Math.max(termIdx-1,-1);$('term-inp').value=termIdx<0?'':(termCmds[termCmds.length-1-termIdx]||'');}
+  $('t-hint').textContent=termCmds.length?`历史: ${termCmds.length} 条 · ↑↓ 浏览`:'';
+});
+function addMsg(role,html){
+  if(!html || html.trim()===''){
+    console.warn('addMsg called with empty content, role:', role);
+    html='<span style="color:var(--p)">[空消息]</span>';
+  }
+  const w=$('term-msgs'), d=document.createElement('div');
+  d.className='tmsg '+role; d.innerHTML=html;
+  // 为AI消息添加右键菜单
+  if(role==='ai'||role==='streaming'){
+    d.addEventListener('contextmenu',(e)=>{
+      e.preventDefault();
+      showContextMenu(e,d);
+    });
+  }
+  w.appendChild(d); w.scrollTop=w.scrollHeight; return d;
+}
+
+// 添加AI思考过程消息（可点击查看/折叠）
+function addThinkingProcess(thinkingText){
+  const w=$('term-msgs');
+  const d=document.createElement('div');
+  d.className='tmsg thinking-process collapsed';
+  d.innerHTML=`<div class="thinking-header">
+    <span>AI 思考过程</span>
+    <span class="thinking-toggle">[点击展开]</span>
+  </div>
+  <div class="thinking-content">${esc(thinkingText)}</div>`;
+  
+  d.addEventListener('click',function(e){
+    if(e.target.closest('.thinking-content')) return;
+    d.classList.toggle('collapsed');
+    const toggle=d.querySelector('.thinking-toggle');
+    toggle.textContent=d.classList.contains('collapsed')?'[点击展开]':'[点击折叠]';
+  });
+  
+  w.appendChild(d); w.scrollTop=w.scrollHeight; return d;
+}
+
+// 添加AI实时流输出消息
+function addStreamingMsg(){
+  const w=$('term-msgs');
+  const d=document.createElement('div');
+  d.className='tmsg streaming';
+  d.innerHTML=`<div class="stream-content"></div><div class="stream-status">● 接收中...</div>`;
+  w.appendChild(d); w.scrollTop=w.scrollHeight; return d;
+}
+
+// 更新流输出内容
+function updateStreamingMsg(el,content,isDone=false){
+  if(!el) return;
+  const contentEl=el.querySelector('.stream-content');
+  const statusEl=el.querySelector('.stream-status');
+  if(contentEl) contentEl.textContent=content;
+  if(statusEl){
+    if(isDone){
+      statusEl.textContent='✓ 完成';
+      el.classList.remove('streaming');
+      el.classList.add('ai');
+      // 添加右键菜单
+      el.addEventListener('contextmenu',(e)=>{
+        e.preventDefault();
+        showContextMenu(e,el);
+      });
+    }
+  }
+}
+async function termSend(){
+  if(termBusy) return;
+  const inp=$('term-inp'), txt=inp.value.trim();
+  if(!txt && !selectedMedia) return;
+
+  // 构建用户消息内容
+  let userMsgHtml=esc(txt);
+  let displayLabel='';
+
+  // 如果有媒体文件，添加到消息显示
+  if(selectedMedia){
+    if(selectedMedia.type==='text'){
+      displayLabel='[文本文件: '+selectedMedia.filename+']';
+      userMsgHtml=`<div class="text-file-label">📄 ${selectedMedia.filename}</div>`+(txt?'<br>'+esc(txt):'');
+    }else{
+      displayLabel=selectedMedia.type==='video'?'[视频]':'[图片]';
+      const mediaHtml=selectedMedia.type==='video'?
+        `<video class="msg-media" src="${selectedMedia.data}" controls></video>`:
+        `<img class="msg-media" src="${selectedMedia.data}">`;
+      userMsgHtml=mediaHtml+(txt?'<br>'+esc(txt):'');
+    }
+  }
+
+  inp.value=''; termIdx=-1; termCmds.push(txt||displayLabel||'[文件]');
+  addMsg('user',userMsgHtml);
+
+  // 构建 API 消息
+  let userMessage={role:'user',content:[]};
+
+  // 添加文本内容
+  let fullText=txt||'';
+  if(selectedMedia){
+    if(selectedMedia.type==='text'){
+      // 文本文件：将内容添加到消息中
+      const fileContent=selectedMedia.content;
+      const contentPreview=fileContent.length>3000?fileContent.substring(0,3000)+'...(内容已截断)':fileContent;
+      fullText=(txt?txt+'\n\n':'')+'文件内容：\n```\n'+contentPreview+'\n```';
+    }else{
+      // 图片/视频：使用多模态格式
+      const base64Data=selectedMedia.data.split(',')[1];
+      if(selectedMedia.type==='video'){
+        userMessage.content.push({
+          type:'video_url',
+          video_url:{url:`data:video/mp4;base64,${base64Data}`}
+        });
+      }else{
+        userMessage.content.push({
+          type:'image_url',
+          image_url:{url:`data:image/jpeg;base64,${base64Data}`}
+        });
+      }
+    }
+  }
+
+  if(fullText) userMessage.content.push({type:'text',text:fullText});
+
+  // 如果只有简单文本，简化格式
+  if(!selectedMedia && txt) userMessage={role:'user',content:txt};
+
+  termHist.push(userMessage);
+  termBusy=true; $('term-go').disabled=true;
+  const th=addMsg('thinking','处理中 <span class="dots"><span>.</span><span>.</span><span>.</span></span>');
+
+  // 清除已选媒体
+  clearMedia();
+
+  if(!API_CFG.apiKey){ th.remove(); addMsg('ai','<span style="color:var(--p)">⚠ 未配置 API 密钥</span><br>请点击右上角 <span style="color:var(--c)">API管理</span> 配置阿里云百炼平台密钥。'); termBusy=false; $('term-go').disabled=false; return; }
+
+  try{
+    // 构建消息数组，某些模型只支持单条user消息
+    const systemPrompt='你是一个智能助手，用简洁清晰的中文回答问题。回答要准确、实用，不超过300字。\n\n特殊功能：\n1. 当用户有购物意图（想买、购买、订购某商品）时，请回复包含 [SHOPPING_MODE] 标记，并询问具体商品名称。\n2. 当用户需要地图导航、路线规划时，请回复包含 [MAP_MODE] 标记，并询问起点和终点位置。\n\n';
+    
+    // 获取最后一条用户消息
+    let lastUserMsg=null;
+    for(let i=termHist.length-1;i>=0;i--){
+      if(termHist[i].role==='user'){
+        lastUserMsg=termHist[i];
+        break;
+      }
+    }
+    
+    let apiMessages=[];
+    if(lastUserMsg){
+      // 所有content都使用数组格式，符合多模态API要求
+      if(typeof lastUserMsg.content==='string'){
+        apiMessages.push({role:'user',content:[{type:'text',text:systemPrompt+lastUserMsg.content}]});
+      }else if(Array.isArray(lastUserMsg.content)){
+        // 数组格式（包含图片等），在数组开头添加系统提示
+        apiMessages.push({role:'user',content:[{type:'text',text:systemPrompt},...lastUserMsg.content]});
+      }
+    }
+    
+    // 移除"处理中"提示，添加流式输出消息
+    th.remove();
+    const streamEl=addStreamingMsg();
+    let fullReply='';
+    let thinkingContent='';
+    
+    // 使用流式API
+    const r=await fetch(`${API_CFG.baseUrl}/chat/completions`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${API_CFG.apiKey}`},
+      body:JSON.stringify({
+        model:termModel,
+        max_tokens:1200,
+        messages:apiMessages,
+        stream:true  // 启用流式输出
+      })
+    });
+    
+    if(!r.ok){
+      const errorData=await r.json().catch(()=>({}));
+      throw new Error(errorData.error?.message||`HTTP ${r.status}`);
+    }
+    
+    const reader=r.body.getReader();
+    const decoder=new TextDecoder();
+    
+    while(true){
+      const {done,value}=await reader.read();
+      if(done) break;
+      
+      const chunk=decoder.decode(value,{stream:true});
+      const lines=chunk.split('\n').filter(line=>line.trim()!=='');
+      
+      for(const line of lines){
+        if(line.startsWith('data:')){
+          const data=line.slice(5).trim();
+          if(data==='[DONE]') continue;
+          
+          try{
+            const json=JSON.parse(data);
+            
+            // 处理思考过程（如果模型支持）
+            const delta=json.choices?.[0]?.delta;
+            if(delta){
+              // 处理reasoning_content（思考过程）
+              if(delta.reasoning_content){
+                thinkingContent+=delta.reasoning_content;
+              }
+              // 处理content（正式回复）
+              if(delta.content){
+                fullReply+=delta.content;
+                updateStreamingMsg(streamEl,fullReply,false);
+              }
+            }
+            
+            // 处理错误
+            if(json.error){
+              const errMsg=json.error.message||'';
+              if(errMsg.includes('Access denied')||errMsg.includes('overdue-payment')){
+                streamEl.remove();
+                addMsg('ai','<span style="color:var(--p)">⚠ 账户状态异常</span><br>阿里云账号可能存在欠费或状态异常，请检查：<br>1. 账户余额是否充足<br>2. 百炼平台是否已开通<br>3. API密钥是否正确<br><a href="https://help.aliyun.com/zh/model-studio/error-code#overdue-payment" target="_blank" style="color:var(--c)">查看帮助文档</a>');
+                termBusy=false; $('term-go').disabled=false; inp.focus(); return;
+              }
+            }
+          }catch(e){
+            // 忽略解析错误
+          }
+        }
+      }
+    }
+    
+    // 流式输出完成
+    updateStreamingMsg(streamEl,fullReply,true);
+    
+    // 如果有思考过程，添加可折叠的思考过程消息
+    if(thinkingContent.trim()){
+      addThinkingProcess(thinkingContent);
+    }
+    
+    // 调试：如果reply为空，显示提示
+    if(!fullReply.trim()){
+      console.log('Stream ended with empty content');
+      streamEl.remove();
+      addMsg('ai','<span style="color:var(--p)">⚠ API返回异常</span><br>未获取到有效回复内容，请检查API配置。');
+      termBusy=false; $('term-go').disabled=false; inp.focus(); return;
+    }
+    
+    // 检测特殊模式
+    if(fullReply.includes('[SHOPPING_MODE]')){
+      const cleanReply=fullReply.replace(/\[SHOPPING_MODE\]/g,'');
+      updateStreamingMsg(streamEl,cleanReply,true);
+      showShoppingInput();
+    }else if(fullReply.includes('[MAP_MODE]')){
+      const cleanReply=fullReply.replace(/\[MAP_MODE\]/g,'');
+      updateStreamingMsg(streamEl,cleanReply,true);
+      showMapPlanner();
+    }
+    
+    termHist.push({role:'assistant',content:fullReply});
+  }catch(e){ 
+    th?.remove(); 
+    addMsg('ai',`<span style="color:var(--p)">连接失败</span><br>${esc(e.message)}`); 
+  }
+  finally{ termBusy=false; $('term-go').disabled=false; inp.focus(); }
+}
+
+/* ══════════════ VOICE INPUT (MAX PERFORMANCE) ══════════════ */
+let voiceRec=null, isRecording=false, audioContext=null, analyser=null, micStream=null, volumeRaf=null;
+let voiceFinalText='', cachedStream=null, lastResultTime=0;
+
+// 高性能语音识别初始化
+function initVoiceInput(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition)return;
+  
+  voiceRec=new SpeechRecognition();
+  // 最佳性能配置
+  voiceRec.continuous=true;
+  voiceRec.interimResults=true;
+  voiceRec.maxAlternatives=1;
+  voiceRec.lang='zh-CN';
+  
+  // 使用 Web Speech API 的高级特性（如果支持）
+  if('serviceURI' in voiceRec)voiceRec.serviceURI='';
+  
+  voiceRec.onstart=()=>{
+    isRecording=true;
+    voiceFinalText='';
+    lastResultTime=Date.now();
+    $('term-mic').classList.add('recording');
+    $('voice-viz').classList.add('active');
+    $('term-done').classList.add('show');
+    $('term-go').style.display='none';
+    $('term-inp').placeholder='聆听中...';
+    $('term-inp').value='';
+  };
+  
+  voiceRec.onend=()=>{
+    isRecording=false;
+    $('term-mic').classList.remove('recording');
+    $('voice-viz').classList.remove('active');
+    $('term-done').classList.remove('show');
+    $('term-go').style.display='flex';
+    $('term-inp').placeholder='输入指令...';
+    stopVolumeMonitor();
+  };
+  
+  // 高性能结果处理 - 最小延迟
+  voiceRec.onresult=(e)=>{
+    lastResultTime=Date.now();
+    const results=e.results;
+    const len=results.length;
+    let finalText='', interimText='';
+    
+    // 优化循环性能
+    for(let i=0;i<len;i++){
+      const r=results[i];
+      if(r.isFinal)finalText+=r[0].transcript;
+      else interimText=r[0].transcript;
+    }
+    
+    voiceFinalText=finalText;
+    const inp=$('term-inp');
+    const newVal=finalText+interimText;
+    // 只在值变化时更新DOM
+    if(inp.value!==newVal)inp.value=newVal;
+  };
+  
+  voiceRec.onerror=(e)=>{
+    if(e.error==='not-allowed'){
+      addMsg('ai','<span style="color:var(--p)">⚠ 需要麦克风权限</span>');
+    }else if(e.error!=='aborted'&&e.error!=='no-speech'){
+      console.log('语音:',e.error);
+    }
+    stopVoiceInput();
+  };
+}
+
+// 高性能音量监测
+function startVolumeMonitor(stream){
+  try{
+    micStream=stream;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    audioContext=new AC({latencyHint:'interactive'});
+    const source=audioContext.createMediaStreamSource(stream);
+    analyser=audioContext.createAnalyser();
+    // 最低延迟配置
+    analyser.fftSize=32;
+    analyser.smoothingTimeConstant=0.1;
+    source.connect(analyser);
+    updateVolumeBars();
+  }catch(e){}
+}
+
+function stopVolumeMonitor(){
+  if(volumeRaf){cancelAnimationFrame(volumeRaf);volumeRaf=null;}
+  if(audioContext){audioContext.close();audioContext=null;}
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+  analyser=null;
+  document.querySelectorAll('.voice-bar').forEach(b=>b.style.height='4px');
+}
+
+// 高性能音量可视化
+function updateVolumeBars(){
+  if(!analyser)return;
+  const data=new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  let sum=0;
+  const len=data.length;
+  for(let i=0;i<len;i++)sum+=data[i];
+  const vol=sum/len;
+  const bars=document.querySelectorAll('.voice-bar');
+  const barLen=bars.length;
+  for(let i=0;i<barLen;i++){
+    const b=bars[i];
+    const v=Math.max(0,vol-Math.abs(i-2)*8);
+    const h=Math.max(4,Math.min(20,4+v*0.3));
+    b.style.height=h+'px';
+    b.style.background=`hsl(${180+v},100%,${50+v/5}%)`;
+  }
+  volumeRaf=requestAnimationFrame(updateVolumeBars);
+}
+
+// 优化的语音切换
+async function toggleVoiceInput(){
+  if(!voiceRec)initVoiceInput();
+  if(!voiceRec){addMsg('ai','<span style="color:var(--p)">⚠ 不支持语音识别</span>');return;}
+  if(isRecording){stopVoiceInput();return;}
+  
+  try{
+    let stream=cachedStream;
+    if(!stream||stream.getTracks().some(t=>t.readyState==='ended')){
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      cachedStream=stream;
+    }
+    startVolumeMonitor(stream);
+    voiceRec.start();
+  }catch(e){
+    cachedStream=null;
+    const msg=e.name==='NotAllowedError'? 
+      '<span style="color:var(--p)">⚠ 权限被拒绝</span><br>点击地址栏 🔒 设为允许':
+      '<span style="color:var(--y)">ℹ 无法访问麦克风</span>';
+    addMsg('ai',msg);
+  }
+}
+
+function stopVoiceInput(){
+  if(voiceRec)voiceRec.stop();
+  const txt=$('term-inp').value.trim();
+  if(txt)termSend();
+}
+
+/* ══════════════ MEDIA UPLOAD ══════════════ */
+let selectedMedia=null;
+
+function handleMediaSelect(e){
+  const file=e.target.files[0];
+  if(!file)return;
+
+  const isVideo=file.type.startsWith('video/');
+  const isImage=file.type.startsWith('image/');
+  const isText=/\.(txt|md|json|js|html|css|py|java|cpp|c|h)$/i.test(file.name);
+
+  if(!isImage&&!isVideo&&!isText){
+    addMsg('ai','<span style="color:var(--p)">⚠ 不支持的文件格式</span><br>请上传图片、视频或文本文件。');
+    return;
+  }
+
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    const content=ev.target.result;
+    if(isText){
+      selectedMedia={type:'text',data:content,filename:file.name,content:content};
+      showTextPreview(file.name,content.substring(0,100));
+    }else{
+      selectedMedia={type:isVideo?'video':'image',data:content,filename:file.name};
+      showMediaPreview(content,isVideo);
+    }
+    $('term-media').classList.add('has-file');
+  };
+
+  if(isText){
+    reader.readAsText(file);
+  }else{
+    reader.readAsDataURL(file);
+  }
+}
+
+function showMediaPreview(base64,isVideo){
+  const preview=$('media-preview');
+  if(isVideo){
+    preview.innerHTML=`<video class="media-thumb" src="${base64}" muted></video><span class="media-clear" onclick="clearMedia()">✕</span>`;
+  }else{
+    preview.innerHTML=`<img class="media-thumb" src="${base64}"><button class="vision-analyze-btn" onclick="showVisionMenu(selectedMedia.data)" title="图像识别"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button><span class="media-clear" onclick="clearMedia()">✕</span>`;
+  }
+  preview.classList.add('show');
+}
+
+function showTextPreview(filename,previewText){
+  const preview=$('media-preview');
+  preview.innerHTML=`<div class="text-preview" title="${filename}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span class="text-preview-name">${filename}</span></div><span class="media-clear" onclick="clearMedia()">✕</span>`;
+  preview.classList.add('show');
+}
+
+function clearMedia(){
+  selectedMedia=null;
+  $('media-preview').classList.remove('show');
+  $('media-preview').innerHTML='';
+  $('media-input').value='';
+  $('term-media').classList.remove('has-file');
+}
+
+/* ══════════════ VISION API - IMAGE RECOGNITION ══════════════ */
+let visionAnalyzing=false;
+
+async function analyzeImageWithVision(base64Image,type='general'){
+  if(!API_CFG.apiKey){
+    toast('API未配置','请在API管理中配置API密钥','warn');
+    return;
+  }
+  if(visionAnalyzing){
+    toast('正在分析中','请等待当前分析完成','warn');
+    return;
+  }
+  visionAnalyzing=true;
+  const analyzingMsg=addMsg('ai','<span style="color:var(--c)">🔍 图像分析中...</span><br>正在使用AI模型分析图像内容');
+  
+  try{
+    // 使用聊天API分析图像
+    const response=await fetch(`${API_CFG.baseUrl}/chat/completions`,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':`Bearer ${API_CFG.apiKey}`
+      },
+      body:JSON.stringify({
+        model:API_CFG.model,
+        messages:[{
+          role:'user',
+          content:[
+            {type:'text',text:'请详细描述这张图片中的内容，包括物体、场景、人物等。'},
+            {type:'image_url',image_url:{url:base64Image}}
+          ]
+        }]
+      })
+    });
+    
+    if(!response.ok){
+      throw new Error(`API请求失败: ${response.status}`);
+    }
+    
+    const result=await response.json();
+    analyzingMsg.remove();
+    
+    const reply=result.choices?.[0]?.message?.content;
+    if(reply){
+      addMsg('ai',`<div style="background:rgba(0,200,255,0.05);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:8px;"><div style="font-size:12px;color:var(--c);margin-bottom:10px;display:flex;align-items:center;gap:6px;">🔍 图像分析结果</div><div style="font-size:13px;line-height:1.6;">${esc(reply)}</div></div>`);
+    }else{
+      addMsg('ai','<span style="color:var(--p)">分析失败</span><br>未能获取图像分析结果，请检查API密钥或稍后重试。');
+    }
+  }catch(e){
+    analyzingMsg.remove();
+    addMsg('ai',`<span style="color:var(--p)">分析出错</span><br>${e.message}`);
+  }finally{
+    visionAnalyzing=false;
+  }
+}
+
+function showVisionMenu(base64Image){
+  const menu=document.createElement('div');
+  menu.className='vision-menu';
+  menu.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(10,15,30,0.98);border:1px solid var(--line);border-radius:12px;padding:16px;z-index:10000;min-width:280px;backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,0,0.5);';
+  menu.innerHTML=`<div style="font-size:14px;color:var(--c);margin-bottom:16px;display:flex;align-items:center;gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>选择图像识别类型</div><div style="display:flex;flex-direction:column;gap:8px;"><button class="vision-btn" data-type="general" style="background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.3);color:var(--c);padding:10px 16px;border-radius:8px;cursor:pointer;font-size:12px;text-align:left;display:flex;align-items:center;gap:10px;transition:all 0.2s;"><span>🔍</span><div><div style="font-weight:500;">通用识别</div><div style="font-size:10px;color:var(--dim);margin-top:2px;">识别图像中的物体、场景、标签</div></div></button><button class="vision-btn" data-type="face" style="background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.3);color:var(--c);padding:10px 16px;border-radius:8px;cursor:pointer;font-size:12px;text-align:left;display:flex;align-items:center;gap:10px;transition:all 0.2s;"><span>👤</span><div><div style="font-weight:500;">人脸分析</div><div style="font-size:10px;color:var(--dim);margin-top:2px;">检测人脸、年龄、性别、表情</div></div></button><button class="vision-btn" data-type="object" style="background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.3);color:var(--c);padding:10px 16px;border-radius:8px;cursor:pointer;font-size:12px;text-align:left;display:flex;align-items:center;gap:10px;transition:all 0.2s;"><span>📦</span><div><div style="font-weight:500;">物体检测</div><div style="font-size:10px;color:var(--dim);margin-top:2px;">精确检测并定位图像中的物体</div></div></button></div><button onclick="this.closest('.vision-menu').remove();document.getElementById('vision-overlay')?.remove();" style="margin-top:12px;width:100%;background:rgba(255,100,100,0.1);border:1px solid rgba(255,100,100,0.3);color:var(--p);padding:8px;border-radius:6px;cursor:pointer;font-size:12px;">取消</button>`;
+  
+  const overlay=document.createElement('div');
+  overlay.id='vision-overlay';
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;';
+  overlay.onclick=()=>{menu.remove();overlay.remove();};
+  
+  document.body.appendChild(overlay);
+  document.body.appendChild(menu);
+  
+  menu.querySelectorAll('.vision-btn').forEach(btn=>{
+    btn.onmouseover=()=>btn.style.background='rgba(0,200,255,0.2)';
+    btn.onmouseout=()=>btn.style.background='rgba(0,200,255,0.1)';
+    btn.onclick=()=>{
+      const type=btn.dataset.type;
+      menu.remove();overlay.remove();
+      analyzeImageWithVision(base64Image,type);
+    };
+  });
+}
+
+/* ══════════════ TERM MODEL SELECT ══════════════ */
+let termModel='';
+function initTermModel(){
+  const saved=localStorage.getItem('aq_model');
+  termModel=saved||API_CFG.model||'qwen3.6-35b-a3b';
+  const sel=$('term-model');
+  if(sel) sel.value=termModel;
+}
+function changeTermModel(model){
+  termModel=model;
+  localStorage.setItem('aq_model',model);
+  API_CFG.model=model;
+  toast('模型已切换',`当前使用: ${model}`,'success');
+}
+
+/* ══════════════ CONTEXT MENU ══════════════ */
+let contextMenuEl=null;
+let contextMenuTarget=null;
+function showContextMenu(e,msgEl){
+  hideContextMenu();
+  const menu=document.createElement('div');
+  menu.className='context-menu';
+  menu.innerHTML=`<div class="cm-item" onclick="regenerateMessage()">🔄 重新生成</div><div class="cm-item" onclick="copyMessage()">📋 复制内容</div>`;
+  menu.style.left=e.pageX+'px';
+  menu.style.top=e.pageY+'px';
+  document.body.appendChild(menu);
+  contextMenuEl=menu;
+  contextMenuTarget=msgEl;
+  setTimeout(()=>document.addEventListener('click',hideContextMenu,{once:true}),0);
+}
+function hideContextMenu(){
+  if(contextMenuEl){contextMenuEl.remove();contextMenuEl=null;}
+  contextMenuTarget=null;
+}
+function copyMessage(){
+  const msgEl=contextMenuTarget;
+  if(!msgEl)return;
+  const text=msgEl.textContent;
+  navigator.clipboard.writeText(text).then(()=>toast('已复制','内容已复制到剪贴板','success'));
+  hideContextMenu();
+}
+function regenerateMessage(){
+  const msgEl=contextMenuTarget;
+  if(!msgEl)return;
+  hideContextMenu();
+  // 找到对应的用户消息
+  const msgs=Array.from(document.querySelectorAll('.tmsg'));
+  const aiIndex=msgs.indexOf(msgEl);
+  if(aiIndex<=0)return;
+  // 找到前一条用户消息
+  let userMsg=null;
+  for(let i=aiIndex-1;i>=0;i--){
+    if(msgs[i].classList.contains('user')){userMsg=msgs[i];break;}
+  }
+  if(!userMsg)return;
+  // 获取用户消息内容
+  const userText=userMsg.textContent;
+  // 从历史记录中找到对应的对话（支持字符串和数组格式的content）
+  const histIndex=termHist.findIndex(h=>{
+    if(h.role!=='user')return false;
+    if(typeof h.content==='string')return h.content===userText;
+    if(Array.isArray(h.content)){
+      const textItem=h.content.find(c=>c.type==='text');
+      return textItem&&textItem.text===userText;
+    }
+    return false;
+  });
+  if(histIndex===-1){
+    toast('重新生成失败','找不到对应的历史消息','warn');
+    return;
+  }
+  // 截断历史记录到该用户消息
+  termHist.splice(histIndex);
+  // 移除AI消息
+  msgEl.remove();
+  // 重新发送
+  $('term-inp').value=userText;
+  termSend();
+}
+
+/* ══════════════ SHOPPING & MAP ══════════════ */
+let shoppingItem='', mapRoute={from:'',to:''};
+
+function showShoppingInput(){
+  const w=$('term-msgs');
+  const d=document.createElement('div');
+  d.className='tmsg ai action-card';
+  d.innerHTML=`<div class="action-header">🛒 购物助手</div><div class="action-body"><input type="text" id="shop-input" class="action-input" placeholder="请输入想购买的商品名称..." onkeypress="if(event.key==='Enter')goShopping()"><button class="action-btn primary" onclick="goShopping()">🔍 搜索商品</button></div>`;
+  w.appendChild(d);w.scrollTop=w.scrollHeight;
+}
+
+function goShopping(){
+  const input=$('shop-input');
+  if(!input)return;
+  shoppingItem=input.value.trim();
+  if(!shoppingItem){
+    addMsg('ai','<span style="color:var(--p)">⚠ 请输入商品名称</span>');
+    return;
+  }
+  const taobaoUrl=`https://s.taobao.com/search?q=${encodeURIComponent(shoppingItem)}`;
+  addMsg('ai',`正在为您打开淘宝搜索 "${shoppingItem}"...<br>如果未自动跳转，请<a href="${taobaoUrl}" target="_blank" style="color:var(--c)">点击这里</a>打开淘宝。`);
+  window.open(taobaoUrl,'_blank');
+}
+
+function showMapPlanner(){
+  const w=$('term-msgs');
+  const d=document.createElement('div');
+  d.className='tmsg ai action-card';
+  d.innerHTML=`<div class="action-header">🗺️ 路线规划</div><div class="action-body"><div class="map-input-group"><label>📍 起点</label><input type="text" id="map-from" class="action-input" placeholder="输入起点位置..."></div><div class="map-input-group"><label>🏁 终点</label><input type="text" id="map-to" class="action-input" placeholder="输入终点位置..."></div><div class="map-actions"><button class="action-btn" onclick="getCurrentLocation()">📍 获取当前位置</button><button class="action-btn primary" onclick="planRoute()">🚗 规划路线</button></div></div>`;
+  w.appendChild(d);w.scrollTop=w.scrollHeight;
+}
+
+function getCurrentLocation(){
+  if(!navigator.geolocation){
+    addMsg('ai','<span style="color:var(--p)">⚠ 浏览器不支持定位</span>');
+    return;
+  }
+  addMsg('ai','📍 正在获取您的位置...');
+  navigator.geolocation.getCurrentPosition(
+    (pos)=>{
+      const {latitude,longitude}=pos.coords;
+      // 使用高德地图逆地理编码获取地址
+      const gdUrl=`https://restapi.amap.com/v3/geocode/regeo?key=YOUR_AMAP_KEY&location=${longitude},${latitude}`;
+      // 简化处理，直接显示坐标
+      $('map-from').value=`${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+      addMsg('ai','✅ 位置已获取，坐标已填入起点');
+    },
+    (err)=>{
+      addMsg('ai','<span style="color:var(--p)">⚠ 定位失败:</span> '+err.message);
+    },
+    {enableHighAccuracy:true,timeout:10000}
+  );
+}
+
+function planRoute(){
+  const from=$('map-from').value.trim();
+  const to=$('map-to').value.trim();
+  if(!from||!to){
+    addMsg('ai','<span style="color:var(--p)">⚠ 请输入起点和终点</span>');
+    return;
+  }
+  mapRoute={from,to};
+  const w=$('term-msgs');
+  const d=document.createElement('div');
+  d.className='tmsg ai action-card';
+  d.innerHTML=`<div class="action-header">🗺️ 路线方案</div><div class="route-info"><div class="route-point"><span>📍</span> ${from}</div><div class="route-arrow">↓</div><div class="route-point"><span>🏁</span> ${to}</div></div><div class="map-actions"><button class="action-btn amap" onclick="openAmap('driving')">🚗 驾车导航</button><button class="action-btn amap" onclick="openAmap('bus')">🚌 公交导航</button><button class="action-btn amap" onclick="openAmap('walk')">🚶 步行导航</button><button class="action-btn amap" onclick="openAmap('ride')">🚴 骑行导航</button></div>`;
+  w.appendChild(d);w.scrollTop=w.scrollHeight;
+}
+
+function openAmap(type){
+  const {from,to}=mapRoute;
+  // 高德地图路径规划URL
+  const amapUrl=`https://uri.amap.com/navigation?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&mode=${type}&coordinate=gaode&callnative=1`;
+  const typeName={driving:'驾车',bus:'公交',walk:'步行',ride:'骑行'}[type];
+  addMsg('ai',`正在为您打开高德地图${typeName}导航...<br>📍 起点: ${from}<br>🏁 终点: ${to}<br><br>如果未自动跳转，请<a href="${amapUrl}" target="_blank" style="color:var(--c)">点击这里</a>打开高德地图。`);
+  window.open(amapUrl,'_blank');
+}
+
+/* ══════════════ WEATHER ══════════════ */
+let wxLoaded=false;
+const WX_CITIES=[
+  {name:'新东京',lat:35.6895,lon:139.6917},{name:'纽约扇区',lat:40.7128,lon:-74.0060},
+  {name:'伦敦核心',lat:51.5074,lon:-0.1278},{name:'港岛特区',lat:22.3193,lon:114.1694},
+  {name:'旧金山湾',lat:37.7749,lon:-122.4194},{name:'夜之城',lat:34.0522,lon:-118.2437},
+];
+function wxCond(code){
+  if(code===0) return{text:'最优',icon:'☀',color:'var(--y)'};
+  if(code<=3)  return{text:'微粒悬浮',icon:'🌤',color:'rgba(216,228,240,.6)'};
+  if(code<=48) return{text:'浓雾笼罩',icon:'🌫',color:'rgba(216,228,240,.4)'};
+  if(code<=65) return{text:'酸性降雨',icon:'🌧',color:'var(--c)'};
+  if(code<=75) return{text:'冰晶暴雪',icon:'❄',color:'#88ccff'};
+  return{text:'离子风暴',icon:'⛈',color:'var(--p)'};
+}
+async function loadWeather(){
+  wxLoaded=true;
+  const grid=$('wx-grid'),loading=$('wx-loading');
+  const results=await Promise.all(WX_CITIES.map(async c=>{
+    try{
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current_weather=true&hourly=relativehumidity_2m,surface_pressure&forecast_days=1&timezone=auto`);
+      const d=await r.json();
+      return{...c,w:d.current_weather,hum:d.hourly?.relativehumidity_2m?.[0]||'--',pres:d.hourly?.surface_pressure?.[0]||'--'};
+    }catch{return{...c,w:{temperature:'--',windspeed:'--',weathercode:0},hum:'--',pres:'--'};}
+  }));
+  loading.style.display='none'; grid.style.display='grid';
+  results.forEach((c,i)=>{
+    const cond=wxCond(c.w.weathercode);
+    const div=document.createElement('div');
+    div.className='card wx-card'; div.style.cssText=`animation:panelIn .35s ${i*.08}s ease both`;
+    div.innerHTML=`<div class="wx-card-head"><span class="wx-city">${c.name}</span><span style="font-size:20px">${cond.icon}</span></div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px"><div><div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--dim);margin-bottom:3px;font-family:'Share Tech Mono',monospace">热量指数</div><div class="wx-temp-big">${c.w.temperature}°</div></div><div style="text-align:right"><div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--dim);margin-bottom:3px;font-family:'Share Tech Mono',monospace">大气状态</div><div class="wx-cond" style="color:${cond.color}">${cond.text}</div></div></div><div class="wx-meta"><span>风速 ${c.w.windspeed}km/h</span><span>湿度 ${c.hum}%</span><span>气压 ${typeof c.pres==='number'?c.pres.toFixed(0):c.pres}hPa</span></div><div class="wx-hint">↗ 点击查看7日预报</div>`;
+    div.onclick=()=>openWxDetail(c);
+    grid.appendChild(div);
+  });
+}
+let wxDetailData=null;
+async function openWxDetail(city){
+  const modal=$('wx-modal'); modal.classList.add('open');
+  $('wxd-city').textContent=city.name;
+  $('wxd-temp').textContent=`${city.w.temperature}°`;
+  const cond=wxCond(city.w.weathercode);
+  $('wxd-cond').textContent=cond.text; $('wxd-cond').style.color=cond.color;
+  $('wxd-meta').textContent=`风速 ${city.w.windspeed} km/h · 湿度 ${city.hum}% · 气压 ${city.pres} hPa`;
+  $('wxd-7day').innerHTML='<div style="color:var(--dim);font-family:\'Share Tech Mono\',monospace;font-size:11px;grid-column:1/-1;text-align:center">加载7日预报中...</div>';
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_sum&timezone=auto&forecast_days=7`);
+    const d=await r.json();
+    wxDetailData=d.daily;
+    renderWxDetail(d.daily);
+  }catch{$('wxd-7day').innerHTML='<div style="color:var(--p);font-family:\'Share Tech Mono\',monospace;font-size:11px;grid-column:1/-1;text-align:center">数据加载失败</div>';}
+}
+function renderWxDetail(daily){
+  const days=['日','一','二','三','四','五','六'];
+  drawWxChart(daily);
+  const container=$('wxd-7day'); container.innerHTML='';
+  for(let i=0;i<7;i++){
+    const dt=new Date(daily.time[i]);
+    const dn='周'+days[dt.getDay()];
+    const cond=wxCond(daily.weathercode[i]);
+    const div=document.createElement('div');
+    div.className='wx-day-card';
+    div.innerHTML=`<div class="wx-day-name">${dn}</div><div style="font-size:18px;margin:4px 0">${cond.icon}</div><div class="wx-day-high">${Math.round(daily.temperature_2m_max[i])}°</div><div class="wx-day-low">${Math.round(daily.temperature_2m_min[i])}°</div><div class="wx-day-prec">${(daily.precipitation_sum[i]||0).toFixed(1)}mm</div>`;
+    container.appendChild(div);
+  }
+}
+function drawWxChart(daily){
+  const c=$('wx-chart'); if(!c) return;
+  c.width=c.parentElement.clientWidth; c.height=110;
+  const ctx=c.getContext('2d'), W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const maxT=Math.max(...daily.temperature_2m_max)+3;
+  const minT=Math.min(...daily.temperature_2m_min)-3;
+  const range=maxT-minT; if(!range) return;
+  const toY=v=>H-((v-minT)/range)*(H-20)-10;
+  const step=W/6;
+  // Area fill
+  ctx.beginPath(); for(let i=0;i<7;i++){const x=i*step+(i===0?10:0);const y=toY(daily.temperature_2m_max[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.lineTo(W-10,toY(daily.temperature_2m_min[6]));
+  for(let i=6;i>=0;i--){const x=i*step+(i===0?10:0);ctx.lineTo(x,toY(daily.temperature_2m_min[i]));}
+  ctx.closePath(); ctx.fillStyle='rgba(0,242,255,0.07)'; ctx.fill();
+  // High line
+  ctx.beginPath(); for(let i=0;i<7;i++){const x=i*step+(i===0?10:0);const y=toY(daily.temperature_2m_max[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.strokeStyle='#00f2ff';ctx.lineWidth=2;ctx.shadowColor='#00f2ff';ctx.shadowBlur=4;ctx.stroke();ctx.shadowBlur=0;
+  // Low line
+  ctx.beginPath(); for(let i=0;i<7;i++){const x=i*step+(i===0?10:0);const y=toY(daily.temperature_2m_min[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.strokeStyle='rgba(0,242,255,0.4)';ctx.lineWidth=1.5;ctx.stroke();
+  // Dots + labels
+  for(let i=0;i<7;i++){
+    const x=i*step+(i===0?10:0);
+    ctx.beginPath();ctx.arc(x,toY(daily.temperature_2m_max[i]),3,0,Math.PI*2);ctx.fillStyle='#00f2ff';ctx.fill();
+    ctx.font='10px Share Tech Mono';ctx.fillStyle='rgba(0,242,255,0.7)';ctx.textAlign='center';
+    ctx.fillText(Math.round(daily.temperature_2m_max[i])+'°',x,toY(daily.temperature_2m_max[i])-8);
+  }
+}
+function closeWxModal(){ $('wx-modal').classList.remove('open'); }
+$('wx-modal').addEventListener('click',e=>{ if(e.target===$('wx-modal')) closeWxModal(); });
+
+/* ══════════════ NEURAL DOCKING ══════════════ */
+let dockRunning=false, dockStartTime=0, dockDuration=0, dockRafId=null;
+let dotPhase=0, dotInterv=null;
+let brainPct=0, brainLoopId=null;
+const DOCK_CIRC1=2*Math.PI*108, DOCK_CIRC2=2*Math.PI*88;
+const BRAIN_NODES_COUNT=32;
+let brainNodeArr=[], brainConnArr=[];
+
+(function initBrain(){
+  for(let i=0;i<BRAIN_NODES_COUNT;i++){
+    const a=(i/BRAIN_NODES_COUNT)*Math.PI*2+Math.random()*.4;
+    const rx=66+Math.random()*26, ry=54+Math.random()*20;
+    brainNodeArr.push({x:100+Math.cos(a)*rx*(0.7+Math.random()*.5),y:100+Math.sin(a)*ry*(0.7+Math.random()*.5),active:false,pulse:Math.random()*Math.PI*2,spd:0.04+Math.random()*.06});
+  }
+  for(let i=0;i<BRAIN_NODES_COUNT;i++){
+    const cnt=1+~~(Math.random()*3);
+    for(let c=0;c<cnt;c++){const j=~~(Math.random()*BRAIN_NODES_COUNT);if(j!==i)brainConnArr.push([i,j]);}
+  }
+})();
+
+function drawBrain(pct){
+  const canvas=$('brain-canvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d'), W=200, H=200;
+  ctx.clearRect(0,0,W,H);
+  const activeCount=Math.floor((pct/100)*BRAIN_NODES_COUNT);
+  brainNodeArr.forEach((n,i)=>{n.active=i<activeCount;n.pulse+=n.spd;});
+  brainConnArr.forEach(([a,b])=>{
+    const na=brainNodeArr[a],nb=brainNodeArr[b];
+    const both=na.active&&nb.active;
+    const alpha=both?0.3+0.15*Math.sin(na.pulse):0.05;
+    ctx.beginPath();ctx.moveTo(na.x,na.y);ctx.lineTo(nb.x,nb.y);
+    ctx.strokeStyle=both?`rgba(0,242,255,${alpha})`:`rgba(255,255,255,${alpha})`;
+    ctx.lineWidth=both?1.1:.4;
+    if(both){ctx.shadowColor='#00f2ff';ctx.shadowBlur=3;}else ctx.shadowBlur=0;
+    ctx.stroke();ctx.shadowBlur=0;
+  });
+  brainNodeArr.forEach(n=>{
+    const r=n.active?3+Math.sin(n.pulse)*0.8:2;
+    ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);
+    if(n.active){ctx.fillStyle=`rgba(0,242,255,${.7+.3*Math.sin(n.pulse)})`;ctx.shadowColor='#00f2ff';ctx.shadowBlur=7;}
+    else{ctx.fillStyle='rgba(255,255,255,0.1)';ctx.shadowBlur=0;}
+    ctx.fill();ctx.shadowBlur=0;
+  });
+  if(pct>5){
+    const t=performance.now()/1000;
+    brainConnArr.slice(0,Math.floor(activeCount*.6)).forEach(([a,b],idx)=>{
+      const na=brainNodeArr[a],nb=brainNodeArr[b];
+      if(!na.active||!nb.active)return;
+      const frac=((t*.9+idx*.25)%1);
+      const sx=na.x+(nb.x-na.x)*frac, sy=na.y+(nb.y-na.y)*frac;
+      ctx.beginPath();ctx.arc(sx,sy,1.8,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,255,170,${.9-frac*.8})`;ctx.shadowColor='#00ffaa';ctx.shadowBlur=5;
+      ctx.fill();ctx.shadowBlur=0;
+    });
+  }
+  if(pct>=99.5){
+    ctx.beginPath();ctx.arc(100,100,95,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(0,255,170,${0.3+Math.sin(brainNodeArr[0].pulse*2)*.15})`;
+    ctx.lineWidth=2;ctx.shadowColor='#00ffaa';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
+  }
+}
+function brainLoop(){
+  if(!dockRunning) drawBrain(brainPct);
+  brainLoopId=requestAnimationFrame(brainLoop);
+}
+function updateBrainStats(pct){
+  const activeCount=Math.floor((pct/100)*BRAIN_NODES_COUNT);
+  const synPct=pct.toFixed(1)+'%';
+  const coh=Math.min(1,pct/100*(.85+Math.random()*.05));
+  const bw=(pct/100*12.8).toFixed(1);
+  if($('brain-pct'))$('brain-pct').textContent=pct.toFixed(1)+'%';
+  if($('brain-syn'))$('brain-syn').textContent=synPct;
+  if($('bsyn-bar'))$('bsyn-bar').style.width=pct+'%';
+  if($('brain-nd'))$('brain-nd').textContent=`${activeCount}/${BRAIN_NODES_COUNT}`;
+  if($('bnd-bar'))$('bnd-bar').style.width=pct+'%';
+  if($('brain-co'))$('brain-co').textContent=coh.toFixed(2);
+  if($('bco-bar'))$('bco-bar').style.width=(coh*100)+'%';
+  if($('brain-bw'))$('brain-bw').textContent=bw+' TB/s';
+  if($('bbw-bar'))$('bbw-bar').style.width=(parseFloat(bw)/12.8*100)+'%';
+}
+
+function dockFrame(now){
+  const elapsed=now-dockStartTime;
+  const prog=Math.min(1,elapsed/dockDuration);
+  const pct=prog*100;
+  brainPct=pct;
+
+  // Update ring arcs
+  const arc=$('dock-arc'), arc2=$('dock-arc2');
+  if(arc) arc.style.strokeDashoffset=(DOCK_CIRC1*(1-prog)).toFixed(2);
+  if(arc2) arc2.style.strokeDashoffset=(DOCK_CIRC2*(1-prog)).toFixed(2);
+  if($('dock-pct')) $('dock-pct').textContent=pct.toFixed(1)+'%';
+  if($('dock-phase')) $('dock-phase').textContent=
+    pct<20?'初始化链路':pct<50?'建立量子通道':pct<80?'同步神经模式':'完成接入';
+
+  updateBrainStats(pct);
+  drawBrain(pct);
+
+  if(prog>=1){ dockComplete(); return; }
+  dockRafId=requestAnimationFrame(dockFrame);
+}
+
+function dockToggle(){
+  if(dockRunning){
+    cancelAnimationFrame(dockRafId);
+    dockRunning=false;
+    stopDotBounce();
+    $('dock-toggle').textContent='继续对接';
+    $('dock-toggle').classList.add('act');
+    $('dock-st').textContent='已暂停';
+    // save elapsed
+    dockDuration-=(performance.now()-dockStartTime);
+    dockStartTime=0;
+  } else {
+    if($('dock-pct')&&$('dock-pct').textContent==='100.0%') return;
+    dockRunning=true;
+    if(!dockDuration){ dockDuration=5000+Math.random()*5000; }
+    dockStartTime=performance.now();
+    $('dock-toggle').textContent='暂停';
+    $('dock-toggle').classList.remove('act');
+    $('dock-st').textContent='对接进行中...';
+    $('dock-st').style.color='var(--g)';
+    startDotBounce();
+    dockRafId=requestAnimationFrame(dockFrame);
+  }
+}
+
+function dockReset(){
+  cancelAnimationFrame(dockRafId); dockRunning=false; dockDuration=0; dockStartTime=0; brainPct=0;
+  stopDotBounce(); resetDots();
+  const btn=$('dock-toggle'); btn.textContent='开始对接'; btn.classList.remove('act'); btn.disabled=false;
+  $('dock-st').textContent='待机中'; $('dock-st').style.color='var(--dim)';
+  if($('dock-pct'))$('dock-pct').textContent='0%';
+  if($('dock-phase'))$('dock-phase').textContent='准备就绪';
+  // Restore face visibility
+  const face=$('dock-face'); if(face) face.style.opacity='1';
+  const arc=$('dock-arc'),arc2=$('dock-arc2');
+  if(arc){arc.style.strokeDashoffset=DOCK_CIRC1.toFixed(2);arc.style.stroke='var(--c)';arc.style.filter='';}
+  if(arc2){arc2.style.strokeDashoffset=DOCK_CIRC2.toFixed(2);arc2.style.filter='';}
+  $('dock-success').style.opacity='0';
+  updateBrainStats(0);
+  brainNodeArr.forEach(n=>n.active=false);
+  drawBrain(0);
+}
+
+function dockComplete(){
+  dockRunning=false; brainPct=100;
+  stopDotBounce();
+  $('dock-toggle').textContent='已完成'; $('dock-toggle').disabled=true;
+  $('dock-st').textContent='神经对接成功 ✓'; $('dock-st').style.color='var(--g)';
+  if($('dock-pct'))$('dock-pct').textContent='100%';
+  const arc=$('dock-arc'),arc2=$('dock-arc2');
+  if(arc){arc.style.stroke='var(--g)';arc.style.filter='drop-shadow(0 0 12px var(--g))';}
+  if(arc2){arc2.style.stroke='var(--g)';arc2.style.filter='drop-shadow(0 0 8px var(--g))';}
+  // Hide the number/phase so success overlay doesn't overlap
+  const face=$('dock-face');
+  if(face) face.style.opacity='0';
+  // Show success overlay
+  const succ=$('dock-success'); if(succ) succ.style.opacity='1';
+  updateBrainStats(100); drawBrain(100);
+  [0,1,2,3].forEach(i=>{ const d=$('dd'+i); if(d){d.classList.add('lit');d.style.background='var(--g)';d.style.borderColor='var(--g)';d.style.boxShadow='0 0 10px var(--g)';} });
+  toast('神经对接成功','量子神经链路建立完成，所有突触节点已激活。','success');
+  $('dock-toggle').disabled=false;
+}
+
+let dotPhaseN=0,dotIv=null;
+function startDotBounce(){
+  stopDotBounce();
+  dotIv=setInterval(()=>{
+    const idx=dotPhaseN%4;
+    const d=$('dd'+idx); if(d){d.classList.add('lit','bounce');setTimeout(()=>d.classList.remove('bounce'),500);}
+    [0,1,2,3].forEach(i=>{ if(i!==idx){const dd=$('dd'+i);if(dd)dd.classList.remove('lit');} });
+    dotPhaseN++;
+  },280);
+}
+function stopDotBounce(){ clearInterval(dotIv); dotIv=null; }
+function resetDots(){ [0,1,2,3].forEach(i=>{const d=$('dd'+i);if(d){d.classList.remove('lit','bounce');d.style.cssText='';}}); }
+
+/* ══════════════ 3D GLOBE WITH COUNTRY BORDERS ══════════════ */
+let globeInited=false;
+const GLOBE_NODES=[
+  {name:'新东京',lat:35.6895,lon:139.6917,status:'主节点'},
+  {name:'纽约扇区',lat:40.7128,lon:-74.006,status:'中继'},
+  {name:'伦敦核心',lat:51.5074,lon:-0.1278,status:'中继'},
+  {name:'港岛特区',lat:22.3193,lon:114.1694,status:'中继'},
+  {name:'旧金山',lat:37.7749,lon:-122.4194,status:'中继'},
+  {name:'夜之城',lat:34.0522,lon:-118.2437,status:'监听'},
+];
+
+// ISO numeric → Chinese name
+const CN_NAMES={4:'阿富汗',8:'阿尔巴尼亚',10:'南极洲',12:'阿尔及利亚',16:'美属萨摩亚',20:'安道尔',24:'安哥拉',28:'安提瓜和巴布达',31:'阿塞拜疆',32:'阿根廷',36:'澳大利亚',40:'奥地利',44:'巴哈马',48:'巴林',50:'孟加拉国',51:'亚美尼亚',52:'巴巴多斯',56:'比利时',60:'百慕大',64:'不丹',68:'玻利维亚',70:'波黑',72:'博茨瓦纳',74:'布韦岛',76:'巴西',84:'伯利兹',86:'英属印度洋领地',90:'所罗门群岛',92:'英属维尔京群岛',96:'文莱',100:'保加利亚',104:'缅甸',108:'布隆迪',112:'白俄罗斯',116:'柬埔寨',120:'喀麦隆',124:'加拿大',132:'佛得角',136:'开曼群岛',140:'中非',144:'斯里兰卡',148:'乍得',152:'智利',156:'中国',158:'中国台湾省',162:'圣诞岛',166:'科科斯群岛',170:'哥伦比亚',174:'科摩罗',175:'马约特',178:'刚果(布)',180:'刚果(金)',184:'库克群岛',188:'哥斯达黎加',191:'克罗地亚',192:'古巴',196:'塞浦路斯',203:'捷克',204:'贝宁',208:'丹麦',212:'多米尼克',214:'多米尼加',218:'厄瓜多尔',222:'萨尔瓦多',226:'赤道几内亚',231:'埃塞俄比亚',232:'厄立特里亚',233:'爱沙尼亚',234:'法罗群岛',238:'福克兰群岛',239:'南乔治亚岛',242:'斐济',246:'芬兰',248:'奥兰群岛',250:'法国',254:'法属圭亚那',258:'法属波利尼西亚',260:'法属南部领地',262:'吉布提',266:'加蓬',268:'格鲁吉亚',270:'冈比亚',275:'巴勒斯坦',276:'德国',288:'加纳',292:'直布罗陀',296:'基里巴斯',300:'希腊',304:'格陵兰',308:'格林纳达',312:'瓜德罗普',316:'关岛',320:'危地马拉',324:'几内亚',328:'圭亚那',332:'海地',334:'赫德岛',336:'梵蒂冈',340:'洪都拉斯',348:'匈牙利',352:'冰岛',356:'印度',360:'印度尼西亚',364:'伊朗',368:'伊拉克',372:'爱尔兰',376:'以色列',380:'意大利',384:'科特迪瓦',388:'牙买加',392:'日本',398:'哈萨克斯坦',400:'约旦',404:'肯尼亚',408:'朝鲜',410:'韩国',414:'科威特',417:'吉尔吉斯斯坦',418:'老挝',422:'黎巴嫩',426:'莱索托',428:'拉脱维亚',430:'利比里亚',434:'利比亚',438:'列支敦士登',440:'立陶宛',442:'卢森堡',446:'中国澳门',450:'马达加斯加',454:'马拉维',458:'马来西亚',462:'马尔代夫',466:'马里',470:'马耳他',474:'马提尼克',478:'毛里塔尼亚',480:'毛里求斯',484:'墨西哥',492:'摩纳哥',496:'蒙古',498:'摩尔多瓦',499:'黑山',500:'蒙特塞拉特',504:'摩洛哥',508:'莫桑比克',512:'阿曼',516:'纳米比亚',520:'瑙鲁',524:'尼泊尔',528:'荷兰',531:'库拉索',533:'阿鲁巴',534:'荷属圣马丁',535:'博奈尔、圣尤斯特歇斯和萨巴',540:'新喀里多尼亚',548:'瓦努阿图',554:'新西兰',558:'尼加拉瓜',562:'尼日尔',566:'尼日利亚',570:'纽埃',574:'诺福克岛',578:'挪威',580:'北马里亚纳群岛',581:'美国本土外小岛屿',583:'密克罗尼西亚',584:'马绍尔群岛',585:'帕劳',586:'巴基斯坦',591:'巴拿马',598:'巴布亚新几内亚',600:'巴拉圭',604:'秘鲁',608:'菲律宾',612:'皮特凯恩群岛',616:'波兰',620:'葡萄牙',624:'几内亚比绍',626:'东帝汶',630:'波多黎各',634:'卡塔尔',638:'留尼汪',642:'罗马尼亚',643:'俄罗斯',646:'卢旺达',652:'圣赫勒拿',654:'圣赫勒拿',659:'圣基茨和尼维斯',660:'安圭拉',662:'圣卢西亚',663:'圣马丁',666:'圣皮埃尔和密克隆',670:'圣文森特和格林纳丁斯',674:'圣马力诺',678:'圣多美和普林西比',682:'沙特阿拉伯',686:'塞内加尔',688:'塞尔维亚',690:'塞舌尔',694:'塞拉利昂',702:'新加坡',703:'斯洛伐克',704:'越南',705:'斯洛文尼亚',706:'索马里',710:'南非',716:'津巴布韦',724:'西班牙',728:'南苏丹',729:'苏丹',732:'西撒哈拉',740:'苏里南',744:'斯瓦尔巴群岛',748:'斯威士兰',752:'瑞典',756:'瑞士',760:'叙利亚',762:'塔吉克斯坦',764:'泰国',768:'多哥',772:'托克劳',776:'汤加',780:'特立尼达和多巴哥',784:'阿联酋',788:'突尼斯',792:'土耳其',795:'土库曼斯坦',796:'特克斯和凯科斯群岛',798:'图瓦卢',800:'乌干达',804:'乌克兰',807:'北马其顿',818:'埃及',826:'英国',831:'根西岛',832:'泽西岛',833:'马恩岛',834:'坦桑尼亚',840:'美国',850:'美属维尔京群岛',854:'布基纳法索',858:'乌拉圭',860:'乌兹别克斯坦',862:'委内瑞拉',876:'瓦利斯和富图纳',882:'萨摩亚',887:'也门',894:'赞比亚'};
+
+function initGlobe(){
+  if(globeInited) return; globeInited=true;
+  const container=$('globe-container');
+  const W=container.clientWidth, H=container.clientHeight;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,W/H,.1,100);
+  camera.position.set(0,0,2.8);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setSize(W,H); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x000000,0); container.appendChild(renderer.domElement);
+  renderer.domElement.style.cursor='grab';
+
+  const globeGroup=new THREE.Group(); scene.add(globeGroup);
+
+  // Core sphere
+  globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,64),
+    new THREE.MeshPhongMaterial({color:0x03111f,emissive:0x001428,transparent:true,opacity:.98})));
+
+  // Atmosphere glow
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.14,32,32),
+    new THREE.MeshBasicMaterial({color:0x00f2ff,transparent:true,opacity:.035,side:THREE.BackSide})));
+  globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1.06,32,32),
+    new THREE.MeshBasicMaterial({color:0x002244,transparent:true,opacity:.05,side:THREE.BackSide})));
+
+  // Grid lines (lat/lon)
+  const addGrid=(isLat)=>{
+    for(let v=-75;v<=75;v+=15){
+      const pts=[];
+      for(let u=0;u<=360;u+=2){
+        const lat=isLat?v:u-180, lon=isLat?u-180:v;
+        const phi=(90-lat)*Math.PI/180, theta=(lon+180)*Math.PI/180, r=1.002;
+        pts.push(new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta)));
+      }
+      globeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({color:0x00f2ff,transparent:true,opacity:.06})));
+    }
+  };
+  addGrid(true); addGrid(false);
+
+  // Surface dot cloud
+  const dpos=[];
+  for(let lat=-80;lat<=80;lat+=7){
+    const step=Math.max(4,Math.round(7/Math.max(.01,Math.cos(lat*Math.PI/180))));
+    for(let lon=0;lon<360;lon+=step){
+      const phi=(90-lat)*Math.PI/180,theta=(lon)*Math.PI/180,r=1.003;
+      dpos.push(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));
+    }
+  }
+  const dg=new THREE.BufferGeometry();
+  dg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(dpos),3));
+  globeGroup.add(new THREE.Points(dg,new THREE.PointsMaterial({color:0x00f2ff,size:.011,transparent:true,opacity:.3})));
+
+  // Convert lat/lon to Vector3
+  function ll2v(lat,lon,r=1){
+    const phi=(90-lat)*Math.PI/180, theta=(lon+180)*Math.PI/180;
+    return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));
+  }
+  // Convert Vector3 to lat/lon
+  function v2ll(v){
+    const len=v.length();
+    const lat=90-Math.acos(Math.max(-1,Math.min(1,v.y/len)))*180/Math.PI;
+    let lon=Math.atan2(v.z,-v.x)*180/Math.PI-180;
+    if(lon<-180) lon+=360;
+    return{lat,lon};
+  }
+
+  // Point-in-polygon (lon/lat 2D)
+  function pip(point,ring){
+    const x=point[0],y=point[1]; let inside=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
+      if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+    }
+    return inside;
+  }
+
+  // ── Country borders ──
+  const countryMap={}; // id -> {name, lines:[], polygons:[]}
+  const COUNTRY_RADIUS=1.0015;
+  
+  // Create hit sphere as child of globeGroup so it rotates with the globe
+  const hitSphere=new THREE.Mesh(new THREE.SphereGeometry(COUNTRY_RADIUS,128,128),
+    new THREE.MeshBasicMaterial({visible:false,side:THREE.FrontSide}));
+  globeGroup.add(hitSphere);
+
+  const BORDER_COLOR=0x0a4060;
+  const HOVER_COLOR=0x00f2ff;
+  const BORDER_OPACITY=0.75;
+
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+    .then(r=>r.json())
+    .then(world=>{
+      const countries=topojson.feature(world,world.objects.countries);
+      countries.features.forEach(feat=>{
+        const id=String(feat.id);
+        const name=CN_NAMES[parseInt(id)]||'未知地区';
+        const lines=[], polys=[];
+        const geom=feat.geometry;
+        if(!geom)return;
+        const processRing=(ring)=>{
+          // Build 3D line loop
+          const pts=ring.map(([lo,la])=>ll2v(la,lo,COUNTRY_RADIUS));
+          const geo=new THREE.BufferGeometry().setFromPoints(pts);
+          const line=new THREE.Line(geo,new THREE.LineBasicMaterial({
+            color:BORDER_COLOR,transparent:true,opacity:BORDER_OPACITY,depthWrite:false}));
+          globeGroup.add(line); lines.push(line);
+          polys.push(ring);
+        };
+        if(geom.type==='Polygon') geom.coordinates.forEach(r=>processRing(r));
+        else if(geom.type==='MultiPolygon') geom.coordinates.forEach(p=>p.forEach(r=>processRing(r)));
+        countryMap[id]={name,lines,polys};
+      });
+    })
+    .catch(()=>console.warn('Country data load failed'));
+
+  // Hover detection - sphere intersection with coordinate conversion
+  let hoveredId=null;
+  const raycaster=new THREE.Raycaster(), mouse=new THREE.Vector2();
+  const cvs=renderer.domElement;
+  const invQuat=new THREE.Quaternion();
+
+  cvs.addEventListener('mousemove',e=>{
+    if(isDrag) return;
+    const rect=cvs.getBoundingClientRect();
+    mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+    mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    
+    raycaster.setFromCamera(mouse, camera);
+    
+    // Intersect with hitSphere
+    const hits=raycaster.intersectObject(hitSphere);
+    if(!hits.length){
+      if(hoveredId){
+        if(countryMap[hoveredId]){
+          countryMap[hoveredId].lines.forEach(l=>{l.material.color.setHex(BORDER_COLOR);l.material.opacity=BORDER_OPACITY;});
+        }
+        hoveredId=null;
+        $('globe-node-info').classList.remove('show');
+      }
+      return;
+    }
+    
+    // Get intersection point in world space
+    const hitPt=hits[0].point.clone();
+    
+    // Convert to globe-local space using quaternion (more accurate than matrix)
+    globeGroup.updateMatrixWorld(true);
+    globeGroup.getWorldQuaternion(invQuat);
+    invQuat.invert();
+    const localPt=hitPt.clone().applyQuaternion(invQuat).normalize();
+    
+    // Compute lat/lon matching ll2v coordinate system
+    const lat=90-Math.acos(Math.max(-1,Math.min(1,localPt.y)))*180/Math.PI;
+    let lon=Math.atan2(localPt.z,-localPt.x)*180/Math.PI-180;
+    if(lon>180) lon-=360;
+    if(lon<-180) lon+=360;
+    
+    // Find country containing this point
+    let newId=null;
+    outer: for(const id in countryMap){
+      for(const ring of countryMap[id].polys){
+        if(pip([lon,lat],ring)){newId=id;break outer;}
+      }
+    }
+    
+    if(newId!==hoveredId){
+      if(hoveredId&&countryMap[hoveredId]){
+        countryMap[hoveredId].lines.forEach(l=>{l.material.color.setHex(BORDER_COLOR);l.material.opacity=BORDER_OPACITY;});
+      }
+      hoveredId=newId;
+      const ni=$('globe-node-info');
+      if(newId&&countryMap[newId]){
+        countryMap[newId].lines.forEach(l=>{l.material.color.setHex(HOVER_COLOR);l.material.opacity=1.0;});
+        ni.innerHTML=`<span style="color:var(--c);font-size:13px;letter-spacing:2px">${countryMap[newId].name}</span>`;
+        ni.classList.add('show');
+      } else {
+        ni.classList.remove('show');
+      }
+    }
+  });
+  
+  cvs.addEventListener('mouseleave',()=>{
+    if(hoveredId&&countryMap[hoveredId]){
+      countryMap[hoveredId].lines.forEach(l=>{l.material.color.setHex(BORDER_COLOR);l.material.opacity=BORDER_OPACITY;});
+    }
+    hoveredId=null;
+    $('globe-node-info').classList.remove('show');
+  });
+
+  // ── Nodes ─
+  const nodeMeshes=[], ringObjs=[];
+  GLOBE_NODES.forEach(n=>{
+    const pos=ll2v(n.lat,n.lon,1.022);
+    const mesh=new THREE.Mesh(new THREE.SphereGeometry(.025,10,10),new THREE.MeshBasicMaterial({color:0x00f2ff}));
+    mesh.position.copy(pos); mesh.userData=n; globeGroup.add(mesh); nodeMeshes.push(mesh);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.032,.046,14),new THREE.MeshBasicMaterial({color:0x00f2ff,transparent:true,opacity:.6,side:THREE.DoubleSide}));
+    ring.position.copy(pos); ring.lookAt(new THREE.Vector3()); ring.userData={phase:Math.random()*Math.PI*2};
+    globeGroup.add(ring); ringObjs.push(ring);
+  });
+
+  // ── Arc connections (dashed-style: short line segments with gaps) ──
+  const ARC_PAIRS=[[0,1],[1,2],[2,3],[3,4],[4,5],[0,3],[1,3],[2,4]];
+  ARC_PAIRS.forEach(([a,b])=>{
+    const pa=ll2v(GLOBE_NODES[a].lat,GLOBE_NODES[a].lon,1.022);
+    const pb=ll2v(GLOBE_NODES[b].lat,GLOBE_NODES[b].lon,1.022);
+    const mid=pa.clone().add(pb).normalize().multiplyScalar(1.4);
+    const curve=new THREE.QuadraticBezierCurve3(pa,mid,pb);
+    // Draw dashed: alternate filled and empty segments
+    const total=80;
+    const dashLen=5, gapLen=4;
+    const pts=[];
+    for(let i=0;i<=total;i++){
+      const seg=(i%(dashLen+gapLen));
+      if(seg<dashLen) pts.push(curve.getPoint(i/total));
+      else if(pts.length>0){
+        // close current dash
+        const geo=new THREE.BufferGeometry().setFromPoints(pts.splice(0));
+        globeGroup.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x00f2ff,transparent:true,opacity:.28})));
+      }
+    }
+    if(pts.length>0){
+      const geo=new THREE.BufferGeometry().setFromPoints(pts);
+      globeGroup.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x00f2ff,transparent:true,opacity:.28})));
+    }
+  });
+
+  // Equator ring
+  const eqpts=[]; for(let i=0;i<=360;i++){const t=i*Math.PI/180;eqpts.push(new THREE.Vector3(1.28*Math.cos(t),0,1.28*Math.sin(t)));}
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(eqpts),
+    new THREE.LineBasicMaterial({color:0x00ffaa,transparent:true,opacity:.15})));
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0x223344,.9));
+  const pl=new THREE.PointLight(0x00aaff,1.8,20); pl.position.set(3,2,3); scene.add(pl);
+  scene.add(new THREE.PointLight(0x004488,.5,20));
+
+  // ── Drag with damping ──
+  let isDrag=false,lx=0,ly=0,vx=0,vy=0,rotX=.15,rotY=0;
+  cvs.addEventListener('mousedown',e=>{isDrag=true;lx=e.clientX;ly=e.clientY;vx=vy=0;cvs.style.cursor='grabbing';});
+  window.addEventListener('mousemove',e=>{
+    if(!isDrag)return;
+    const dx=e.clientX-lx,dy=e.clientY-ly;
+    vx=dx*.0095;vy=dy*.0065;rotY+=vx;rotX=Math.max(-1.3,Math.min(1.3,rotX+vy));lx=e.clientX;ly=e.clientY;
+  });
+  window.addEventListener('mouseup',()=>{isDrag=false;cvs.style.cursor='grab';});
+  // Touch support
+  let tx0=0;
+  cvs.addEventListener('touchstart',e=>{isDrag=true;tx0=e.touches[0].clientX;lx=tx0;ly=e.touches[0].clientY;vx=vy=0;},{passive:true});
+  cvs.addEventListener('touchmove',e=>{
+    if(!isDrag)return;
+    const dx=e.touches[0].clientX-lx,dy=e.touches[0].clientY-ly;
+    vx=dx*.009;vy=dy*.006;rotY+=vx;rotX=Math.max(-1.3,Math.min(1.3,rotX+vy));lx=e.touches[0].clientX;ly=e.touches[0].clientY;
+  },{passive:true});
+  cvs.addEventListener('touchend',()=>{isDrag=false;},{passive:true});
+
+  // Click on nodes
+  cvs.addEventListener('click',e=>{
+    if(Math.abs(vx)>.01||Math.abs(vy)>.01)return;
+    const rect=cvs.getBoundingClientRect();
+    mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+    mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(mouse,camera);
+    const hits=raycaster.intersectObjects(nodeMeshes);
+    if(hits.length>0){
+      const nd=hits[0].object.userData;
+      const ni=$('globe-node-info');
+      ni.innerHTML=`<span style="color:var(--c);font-size:13px">● ${nd.name}</span><br>类型: ${nd.status}<br>纬度: ${nd.lat.toFixed(4)}°N<br>经度: ${Math.abs(nd.lon).toFixed(4)}°${nd.lon>0?'E':'W'}<br><span style="color:var(--g)">节点在线</span>`;
+      ni.classList.add('show'); setTimeout(()=>ni.classList.remove('show'),4000);
+    }
+  });
+
+  // Mouse wheel zoom
+  let targetZoom=2.8;
+  cvs.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const delta=e.deltaY>0?0.12:-0.12;
+    targetZoom=Math.max(1.4,Math.min(5,targetZoom+delta));
+  },{passive:false});
+
+  // ── Animated data packets ──
+  const pktGroup=new THREE.Group(); globeGroup.add(pktGroup);
+  const activePkts=[];
+  setInterval(()=>{
+    const [a,b]=ARC_PAIRS[~~(Math.random()*ARC_PAIRS.length)];
+    const pa=ll2v(GLOBE_NODES[a].lat,GLOBE_NODES[a].lon,1.022);
+    const pb=ll2v(GLOBE_NODES[b].lat,GLOBE_NODES[b].lon,1.022);
+    const mid=pa.clone().add(pb).normalize().multiplyScalar(1.4);
+    const curve=new THREE.QuadraticBezierCurve3(pa,mid,pb);
+    const pkt=new THREE.Mesh(new THREE.SphereGeometry(.019,6,6),new THREE.MeshBasicMaterial({color:0xff44aa}));
+    pktGroup.add(pkt);
+    activePkts.push({pkt,curve,t:0,spd:.011+Math.random()*.011});
+  },700);
+
+  // ── Render loop ──
+  function animate(){
+    requestAnimationFrame(animate);
+    if(!isDrag){vx*=.92;vy*=.92;rotY+=vx+.0025;rotX=Math.max(-1.3,Math.min(1.3,rotX+vy));}
+    // Smooth zoom
+    const cz=camera.position.z;
+    if(Math.abs(cz-targetZoom)>0.005) camera.position.z+=(targetZoom-cz)*0.08;
+    globeGroup.rotation.y=rotY; globeGroup.rotation.x=rotX;
+    ringObjs.forEach(r=>{ r.userData.phase+=.06; const s=1+Math.sin(r.userData.phase)*.38; r.scale.set(s,s,s); r.material.opacity=.55*(.5+.5*Math.abs(Math.sin(r.userData.phase))); });
+    for(let i=activePkts.length-1;i>=0;i--){
+      const p=activePkts[i]; p.t+=p.spd;
+      if(p.t>=1){pktGroup.remove(p.pkt);activePkts.splice(i,1);}
+      else{const pos=p.curve.getPoint(p.t);p.pkt.position.copy(pos);p.pkt.material.opacity=Math.sin(p.t*Math.PI)*.9;}
+    }
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  window.addEventListener('resize',()=>{
+    const W2=container.clientWidth,H2=container.clientHeight;
+    camera.aspect=W2/H2;camera.updateProjectionMatrix();renderer.setSize(W2,H2);
+  });
+}
+
+/* ══════════════ PROCESS MONITOR ══════════════ */
+let procList=[
+  {pid:1,   name:'aetheris-core',   cpu:.1,  mem:128, threads:4,  status:'run'},
+  {pid:245, name:'neural-daemon',   cpu:12.4,mem:512, threads:32, status:'run'},
+  {pid:312, name:'quantum-sync',    cpu:8.7, mem:256, threads:16, status:'run'},
+  {pid:428, name:'net-monitor',     cpu:3.2, mem:64,  threads:8,  status:'run'},
+  {pid:512, name:'crypto-engine',   cpu:22.1,mem:768, threads:24, status:'run'},
+  {pid:634, name:'hologram-render', cpu:35.6,mem:1024,threads:48, status:'run'},
+  {pid:718, name:'bio-scanner',     cpu:5.4, mem:128, threads:12, status:'run'},
+  {pid:891, name:'ghost-protocol',  cpu:.8,  mem:32,  threads:2,  status:'sleep'},
+  {pid:934, name:'mem-optimizer',   cpu:1.2, mem:96,  threads:6,  status:'run'},
+  {pid:1024,name:'void-walker',     cpu:18.9,mem:384, threads:20, status:'run'},
+  {pid:1138,name:'psi-uplink',      cpu:7.3, mem:192, threads:14, status:'run'},
+  {pid:1337,name:'shadow-proxy',    cpu:4.1, mem:256, threads:10, status:'idle'},
+];
+let selPids=new Set();
+
+function initProcessMonitor(){ renderProc(); setInterval(()=>{ procList.forEach(p=>{if(p.status!=='killed'){p.cpu=Math.max(.1,Math.min(99.9,p.cpu+(Math.random()*5-2.5)));if(Math.random()<.02)p.status=p.status==='sleep'?'run':'sleep';}}); if($('panel-proc').classList.contains('active'))renderProc(); },1800); }
+
+function renderProc(){
+  const tbody=$('proc-tbody'); tbody.innerHTML='';
+  let totMem=0,totThreads=0,running=0;
+  const statusMap={run:'运行中',sleep:'休眠中',idle:'待机中',killed:'已终止'};
+  procList.forEach(p=>{
+    p.cpu=Math.min(99.9,Math.max(.1,p.cpu));
+    if(p.status!=='killed'){totMem+=p.mem;totThreads+=p.threads;}
+    if(p.status==='run')running++;
+    const cpu=p.cpu,cclass=cpu<30?'pl':cpu<70?'pm':'ph';
+    const tr=document.createElement('tr');
+    tr.dataset.pid=p.pid; tr.classList.toggle('killed',p.status==='killed');
+    if(selPids.has(p.pid)) tr.classList.add('selected');
+    const isKilled=p.status==='killed';
+    tr.innerHTML=`<td><input type="checkbox" ${selPids.has(p.pid)?'checked':''} onchange="procSel(${p.pid},this)" style="cursor:pointer;accent-color:var(--c)"></td>
+      <td style="color:var(--dim)">${p.pid}</td>
+      <td style="color:${isKilled?'var(--p)':'var(--c)'}">${p.name}</td>
+      <td>${isKilled?'<span style="color:var(--dim)">—</span>':`<div style="display:flex;align-items:center;gap:7px"><div class="pbar-w"><div class="pbar-f ${cclass}" style="width:${cpu.toFixed(1)}%"></div></div><span style="font-size:10px;min-width:42px;text-align:right">${cpu.toFixed(1)}%</span></div>`}</td>
+      <td style="font-size:10px">${isKilled?'—':p.mem>=1024?(p.mem/1024).toFixed(1)+' GB':p.mem+' MB'}</td>
+      <td style="color:var(--dim);font-size:10px">${isKilled?'—':p.threads}</td>
+      <td><span class="pstatus ${p.status}">${statusMap[p.status]}</span></td>
+      <td>${isKilled?`<button class="pkill pkill-s" onclick="procStart(${p.pid})">启动</button>`:`<button class="pkill pkill-k" onclick="procKill(${p.pid})">终止</button>`}</td>`;
+    tbody.appendChild(tr);
+  });
+  const memGB=(totMem/1024).toFixed(1);
+  $('ps-total').textContent=procList.length;
+  $('ps-running').textContent=running;
+  $('ps-mem').textContent=memGB+' GB';
+  $('ps-threads').textContent=totThreads;
+  $('sb-mem').textContent=memGB+' GB';
+}
+function procSel(pid,cb){ if(cb.checked)selPids.add(pid);else selPids.delete(pid); cb.closest('tr')?.classList.toggle('selected',cb.checked); }
+function procSelAll(cb){ if(cb.checked)procList.forEach(p=>selPids.add(p.pid));else selPids.clear(); renderProc(); }
+function procKill(pid){
+  const tr=document.querySelector(`tr[data-pid="${pid}"]`);
+  if(tr){tr.classList.add('dying');setTimeout(()=>{const p=procList.find(x=>x.pid===pid);if(p){p.status='killed';p.cpu=0;}renderProc();},380);}
+  const p=procList.find(x=>x.pid===pid);
+  if(p){clog(`> kill -9 ${pid}`,'lk');clog(`  -> 进程 ${p.name} [${pid}] 已终止`,'lo');toast('进程已终止',`${p.name} (PID ${pid}) 已强制终止。`,'warn');}
+}
+function procStart(pid){
+  const p=procList.find(x=>x.pid===pid);
+  if(p){p.status='run';p.cpu=Math.random()*8+.5;renderProc();clog(`> systemctl start ${p.name}`,'lk');clog(`  -> 进程 ${p.name} [${pid}] 已重新启动`,'lo');toast('进程已启动',`${p.name} (PID ${pid}) 重新启动成功。`,'success');}
+}
+function procKillAll(){
+  procList.forEach(p=>{if(p.status!=='killed')p.status='killed';});
+  selPids.clear();renderProc();clog('> killall --force','lk');clog('  -> 所有非核心进程已终止','lo');toast('全部终止','所有进程已被强制终止。','warn');
+}
+function procStartAll(){
+  procList.forEach(p=>{if(p.status==='killed'){p.status='run';p.cpu=Math.random()*8+.5;}});
+  renderProc();clog('> systemctl start --all','lk');clog('  -> 所有进程已重新启动','lo');toast('全部启动','所有已终止进程已重新启动。','success');
+}
+function procRefresh(){procList.forEach(p=>{if(p.status!=='killed')p.cpu=Math.max(.1,Math.min(99.9,p.cpu+(Math.random()*10-5)));});renderProc();toast('进程列表已刷新','数据已更新至最新状态。','info');}
+
+/* ══════════════ SETTINGS ══════════════ */
+const sysConf={'系统遥测':true,'详细调试模式':false,'神经超频':false,'CRT 扫描线':true,'绕过防火墙':false,'严格安全模式':true,'量子加密':true,'全息投影':false};
+function initSettings(){
+  const list=$('set-list'); list.innerHTML='';
+  Object.entries(sysConf).forEach(([key,val])=>{
+    const row=document.createElement('div');row.className='set-row';
+    row.innerHTML=`<span class="set-key">core.${key}</span><span class="set-v ${val?'on':'off'}">[${val?'ON ':'OFF'}]</span>`;
+    row.onclick=()=>{
+      sysConf[key]=!sysConf[key]; initSettings();
+      const hex='0x'+Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0').toUpperCase();
+      clog(`> sysctl -w core.${key}=${sysConf[key]?'1':'0'}`,'lk');
+      clog(`  -> 写入地址 ${hex}... ${sysConf[key]?'已启用':'已禁用'}`,sysConf[key]?'lo':'lc');
+      if(key==='CRT 扫描线') $('scanlines').style.display=sysConf[key]?'block':'none';
+      toast('配置已更新',`core.${key} → ${sysConf[key]?'开启':'关闭'}`,'info');
+    };
+    list.appendChild(row);
+  });
+}
+function setAct(type){
+  if(type==='purge'){ clog('> rm -rf /var/cache/neural/*','lk'); clog('  -> 扫描神经缓存...','lc'); setTimeout(()=>{clog('  -> 已清除 4.2TB 缓存','lo');clog('> systemctl restart core_daemon','lk');setTimeout(()=>clog(`  -> 守护进程重启 PID:${~~(Math.random()*9000+1000)}`,'lo'),500);},400); toast('内存清除完成','4.2TB 缓存已释放。','success'); }
+  if(type==='rebuild'){ clog('> neural-index --rebuild --force','lk');clog('  -> 重建突触索引...','lc');let p=0;const iv=setInterval(()=>{p+=~~(Math.random()*18+5);if(p>=100){p=100;clearInterval(iv);clog('  -> [████████████] 100% 完成','lo');toast('索引重建完成','','success');return;}clog(`  -> [${'█'.repeat(~~(p/10))}${'░'.repeat(10-~~(p/10))}] ${p}%`,'lp');},180); }
+  if(type==='scan'){ clog('> quantum-vuln-scan --deep','lk');const vl=['CVE-2084-1337','CVE-2085-0042'];let i=0;const iv2=setInterval(()=>{if(i<vl.length){clog(`  -> [检测] ${vl[i]}... 已修补`,'lo');i++;}else{clearInterval(iv2);clog('  -> 扫描完成，未发现漏洞','lo');toast('漏洞扫描完成','系统安全。','success');}},500); }
+}
+
+/* ══════════════ RANDOM EVENTS ══════════════ */
+const EVS=[['量子干扰检测','节点 #7 检测到微弱干扰，已自动过滤。','warn'],['内存碎片整理','后台整理完成，性能提升 3.2%。','info'],['神经链路更新','AI 核心权重更新至 v12.4.1。','success'],['网络探测警告','未知 IP 尝试连接，已拦截。','warn'],['量子纠缠同步','6 个节点量子纠缠态已同步。','success']];
+let evIdx=0;
+function startRandomEvents(){
+  const next=()=>{ setTimeout(()=>{ const ev=EVS[evIdx%EVS.length];evIdx++; toast(ev[0],ev[1],ev[2]); clog(`> [系统事件] ${ev[0]}: ${ev[1]}`,ev[2]==='warn'?'lw':ev[2]==='success'?'lo':'lc'); if(ev[2]==='warn'){const sb=$('sb-alert');if(sb){sb.style.display='inline';sb.textContent='⚠ '+ev[0];setTimeout(()=>sb.style.display='none',8000);}} next(); },25000+Math.random()*35000); };
+  next();
+}
+
+/* ══════════════ GLITCH ══════════════ */
+function scheduleGlitch(){ setTimeout(()=>{ const el=$('hdr-clock');if(el){el.style.animation='glitch .4s steps(1) both';setTimeout(()=>el.style.animation='',400);}scheduleGlitch(); },10000+Math.random()*20000); }
+scheduleGlitch();
+</script>
+</body>
+</html>

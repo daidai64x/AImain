@@ -1,0 +1,1207 @@
+﻿<template>
+  <div class="experiment-detail-page" :class="'theme-' + (experiment.experimentNo % 5 || 5)">
+    <div class="detail-header-bar">
+      <el-button icon="el-icon-arrow-left" @click="goBack">杩斿洖瀹炶返搴旂敤鑳藉姏</el-button>
+    </div>
+
+    <div class="detail-hero">
+      <div class="hero-content">
+        <div class="hero-badge">瀹為獙{{ experiment.experimentNo }}</div>
+        <h1 class="hero-title">{{ experiment.title }}</h1>
+        <p class="hero-desc">{{ experiment.description }}</p>
+      </div>
+      <div class="hero-icon">
+        <i :class="getExperimentIcon(experiment.experimentNo)"></i>
+      </div>
+    </div>
+
+    <div class="detail-container">
+      <div class="detail-main">
+        <div class="info-card theory-card">
+          <div class="card-header">
+            <div class="header-icon icon-theory">
+              <i class="el-icon-reading"></i>
+            </div>
+            <div class="header-text">
+              <h3>鍏抽敭姒傚康</h3>
+              <span>瀹為獙鏍稿績鐭ヨ瘑鐐逛笌瀛︿範鐩爣</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div v-if="experiment.experimentNo === 2" class="content-text">
+              鏈疄楠屽洿缁曞ぇ妯″瀷鏈湴閮ㄧ讲灞曞紑锛屽涔犲浣曞湪涓汉璁＄畻鏈虹幆澧冧笅鏋勫缓绉佹湁鍖栥€佸彲绂荤嚎杩愯鐨勪汉宸ユ櫤鑳藉簲鐢ㄧ幆澧冦€傞€氳繃閮ㄧ讲 DeepSeek 澶фā鍨嬪苟缁撳悎 AnythingLLM锛屽疄鐜版ā鍨嬪璇濅笌鐭ヨ瘑搴撴瀯寤猴紝鐞嗚В澶фā鍨嬭繍琛屾満鍒躲€佹ā鍨嬮€夊瀷鍘熷垯浠ュ強鏈湴閮ㄧ讲鐨勫熀鏈祦绋嬨€傛帉鎻′粠鐜鎼缓銆佹ā鍨嬩笅杞姐€佽繍琛岄厤缃埌鍔熻兘娴嬭瘯鐨勫畬鏁磋繃绋嬶紝璁よ瘑鏈湴閮ㄧ讲鍦ㄦ暟鎹畨鍏ㄣ€佺绾胯繍琛屻€佷釜鎬у寲瀹氬埗鍜岄暱鏈熸垚鏈紭鍖栫瓑鏂归潰鐨勪紭鍔匡紝鍩瑰吇澶фā鍨嬪簲鐢ㄤ笌瀹炶返鑳藉姏銆?            </div>
+            <div v-else-if="experiment.experimentNo === 3" class="content-text">
+              鏈疄楠屽洿缁?AI Agent锛堟櫤鑳戒綋锛夋惌寤哄睍寮€锛岄€氳繃浣跨敤鎵ｅ瓙锛圕oze锛夌瓑澶фā鍨嬪簲鐢ㄥ紑鍙戝钩鍙帮紝瀛︿範鏅鸿兘浣撱€佸伐浣滄祦銆佺煡璇嗗簱銆佹彁绀鸿瘝宸ョ▼鍜屽伐鍏疯皟鐢ㄧ瓑鏍稿績姒傚康锛屾帉鎻″熀浜庡ぇ妯″瀷鏋勫缓鏅鸿兘搴旂敤鐨勫熀鏈柟娉曘€傞€氳繃鎼缓鏅鸿兘浠撳偍瀹㈡湇绯荤粺锛岀悊瑙ｇ煡璇嗗簱澧炲己鐢熸垚锛圧AG锛夊拰澶氳妭鐐瑰伐浣滄祦鐨勮繍琛屾満鍒讹紝浣撻獙浠庣煡璇嗗鍏ャ€佹剰鍥捐瘑鍒€佷俊鎭绱㈠埌鐢熸垚鍥炲鐨勫畬鏁磋繃绋嬶紝鍩瑰吇澶фā鍨嬪簲鐢ㄥ紑鍙戜笌璋冭瘯鑳藉姏銆?            </div>
+            <div v-else-if="experiment.experimentNo === 4" class="content-text">
+              鏈疄楠屽洿缁?QCLAW 鏅鸿兘浠ｇ悊宸ュ叿鐨勫疄璺靛簲鐢ㄥ睍寮€锛屽涔?AI Agent銆丼kills 鎶€鑳界敓鎬併€佷换鍔¤嚜鍔ㄥ寲鍜屼唬鐮佺敓鎴愮瓑鏍稿績姒傚康锛屾帉鎻?QCLAW 鐨勫畨瑁呴厤缃€佹妧鑳借皟鐢ㄣ€佽嚜瀹氫箟 Agent 鍒涘缓浠ュ強 AI 杈呭姪寮€鍙戞柟娉曘€傞€氳繃鑵捐浼氳鑷姩鍖栥€佹枃浠剁鐞嗗拰灏忔父鎴忕敓鎴愮瓑瀹炶返浠诲姟锛岀悊瑙ｅぇ妯″瀷涓庡伐鍏疯皟鐢ㄥ崗鍚屽伐浣滅殑鏈哄埗锛屼綋楠?AI 浠庡璇濈敓鎴愬埌鑷姩鎵ц浠诲姟鐨勫畬鏁存祦绋嬶紝鍩瑰吇鍒╃敤鏅鸿兘浠ｇ悊瑙ｅ喅瀹為檯闂鐨勮兘鍔涖€?            </div>
+            <div v-else-if="experiment.experimentNo === 5" class="content-text">
+              鏈疄楠屽熀浜?PyTorch 妗嗘灦锛屽埄鐢?BP锛堝弽鍚戜紶鎾級绁炵粡缃戠粶瀹屾垚 MNIST 鎵嬪啓鏁板瓧璇嗗埆浠诲姟锛岄€氳繃鏋勫缓澶氬眰鍏ㄨ繛鎺ョ缁忕綉缁滄ā鍨嬶紝瀹炵幇瀵?0~9 鎵嬪啓鏁板瓧鍥惧儚鐨勫垎绫昏瘑鍒€傚疄楠岄噸鐐圭悊瑙ｇ缁忕綉缁滃墠鍚戜紶鎾€佸弽鍚戜紶鎾満鍒朵互鍙婃ā鍨嬭缁冧笌浼樺寲杩囩▼锛屽苟閫氳繃鎹熷け鍑芥暟涓庡噯纭巼璇勪及妯″瀷鎬ц兘銆傚疄楠屽悓鏃跺紩鍏ユ暟鎹澶勭悊銆佹ā鍨嬭缁冦€佹搴︽洿鏂板拰鍙鍖栧垎鏋愮瓑瀹屾暣娣卞害瀛︿範娴佺▼锛屽府鍔╃悊瑙ｄ汉宸ユ櫤鑳芥ā鍨嬩粠鏁版嵁杈撳叆鍒伴娴嬭緭鍑虹殑鍏ㄦ祦绋嬫満鍒躲€?            </div>
+            <div v-else class="content-text">{{ experiment.theoryContent || '鏆傛棤鍐呭' }}</div>
+          </div>
+        </div>
+
+        <div v-if="experiment.experimentNo === 1" class="info-card video-resource-card">
+          <div class="card-header">
+            <div class="header-icon icon-video">
+              <i class="el-icon-video-play"></i>
+            </div>
+            <div class="header-text">
+              <h3>鐞嗚鐭ヨ瘑瑙嗛</h3>
+              <span>閰嶅Bilibili瑙嗛璁茶В</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="video-file">
+              <div class="video-icon">
+                <i class="el-icon-video-camera"></i>
+              </div>
+              <div class="video-info">
+                <div class="video-title">AI鍒涗綔搴旂敤瀹炶返 - Bilibili鐞嗚鐭ヨ瘑璁茶В</div>
+                <div class="video-desc">鏈棰戞兜鐩朅I鍒涗綔搴旂敤瀹炶返鐨勭悊璁虹煡璇嗚瑙ｏ紝甯姪瀛︾敓娣卞叆鐞嗚В瀹為獙鑳屾櫙鍜屾牳蹇冩蹇点€?/div>
+              </div>
+            </div>
+            <div class="video-actions">
+              <el-button size="small" type="primary" icon="el-icon-video-play" @click="openVideo">鍓嶅線瑙傜湅</el-button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="experiment.experimentNo === 2" class="info-card ppt-resource-card">
+          <div class="card-header">
+            <div class="header-icon icon-ppt">
+              <i class="el-icon-document"></i>
+            </div>
+            <div class="header-text">
+              <h3>鐞嗚瀛︿範璇句欢</h3>
+              <span>閰嶅PPT璇句欢璧勬枡</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="ppt-file">
+              <div class="ppt-icon">
+                <i class="el-icon-document-copy"></i>
+              </div>
+              <div class="ppt-info">
+                <div class="ppt-title">2-鏈湴閮ㄧ讲AI澶фā鍨媝pt.pptx</div>
+                <div class="ppt-desc">澶фā鍨嬫湰鍦伴儴缃茬悊璁哄涔犺浠讹紝鍖呭惈澶фā鍨嬪熀纭€銆丱llama妗嗘灦銆丏eepSeek妯″瀷閮ㄧ讲銆丄nythingLLM鐭ヨ瘑搴撴瀯寤虹瓑鍐呭銆?/div>
+              </div>
+            </div>
+            <div class="ppt-actions">
+              <el-button size="small" type="primary" icon="el-icon-download" @click="downloadPpt">涓嬭浇璇句欢</el-button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="experiment.experimentNo === 3" class="info-card doc-resource-card">
+          <div class="card-header">
+            <div class="header-icon icon-doc">
+              <i class="el-icon-link"></i>
+            </div>
+            <div class="header-text">
+              <h3>鐞嗚鐭ヨ瘑鏂囨。</h3>
+              <span>閰嶅瀹樻柟鏂囨。璧勬枡</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="doc-file">
+              <div class="doc-icon">
+                <i class="el-icon-reading"></i>
+              </div>
+              <div class="doc-info">
+                <div class="doc-title">Coze 鎵ｅ瓙瀹樻柟鏂囨。</div>
+                <div class="doc-desc">鎵ｅ瓙锛圕oze锛夋槸瀛楄妭璺冲姩鎺ㄥ嚭鐨?AI 搴旂敤寮€鍙戝钩鍙帮紝鎻愪緵鏅鸿兘浣撱€佸伐浣滄祦銆佺煡璇嗗簱绛夋牳蹇冨姛鑳界殑瀹樻柟鏂囨。涓庝娇鐢ㄦ寚鍗椼€?/div>
+              </div>
+            </div>
+            <div class="doc-actions">
+              <el-button size="small" type="primary" icon="el-icon-link" @click="openDoc">鍓嶅線闃呰</el-button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="experiment.experimentNo === 4" class="info-card video-resource-card">
+          <div class="card-header">
+            <div class="header-icon icon-video">
+              <i class="el-icon-video-play"></i>
+            </div>
+            <div class="header-text">
+              <h3>鐞嗚鐭ヨ瘑瑙嗛</h3>
+              <span>閰嶅Bilibili瑙嗛璁茶В</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="video-file">
+              <div class="video-icon">
+                <i class="el-icon-video-camera"></i>
+              </div>
+              <div class="video-info">
+                <div class="video-title">QCLAW瀹炶返搴旂敤 - Bilibili鐞嗚鐭ヨ瘑璁茶В</div>
+                <div class="video-desc">鏈棰戞兜鐩朡CLAW鏅鸿兘浠ｇ悊宸ュ叿鐨勭悊璁虹煡璇嗚瑙ｏ紝甯姪瀛︾敓娣卞叆鐞嗚В瀹為獙鑳屾櫙鍜屾牳蹇冩蹇点€?/div>
+              </div>
+            </div>
+            <div class="video-actions">
+              <el-button size="small" type="primary" icon="el-icon-video-play" @click="openVideo4">鍓嶅線瑙傜湅</el-button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="experiment.experimentNo === 5" class="info-card video-resource-card">
+          <div class="card-header">
+            <div class="header-icon icon-video">
+              <i class="el-icon-video-play"></i>
+            </div>
+            <div class="header-text">
+              <h3>鐞嗚鐭ヨ瘑瑙嗛</h3>
+              <span>閰嶅Bilibili瑙嗛璁茶В</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="video-file">
+              <div class="video-icon">
+                <i class="el-icon-video-camera"></i>
+              </div>
+              <div class="video-info">
+                <div class="video-title">BP绁炵粡缃戠粶璇嗗埆鎵嬪啓瀛椾綋 - Bilibili鐞嗚鐭ヨ瘑璁茶В</div>
+                <div class="video-desc">鏈棰戞兜鐩朆P绁炵粡缃戠粶涓庢墜鍐欐暟瀛楄瘑鍒殑鐞嗚鐭ヨ瘑璁茶В锛屽府鍔╁鐢熸繁鍏ョ悊瑙ｅ疄楠岃儗鏅拰鏍稿績姒傚康銆?/div>
+              </div>
+            </div>
+            <div class="video-actions">
+              <el-button size="small" type="primary" icon="el-icon-video-play" @click="openVideo5">鍓嶅線瑙傜湅</el-button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="experiment.experimentNo === 1 || experiment.experimentNo === 2 || experiment.experimentNo === 3 || experiment.experimentNo === 4 || experiment.experimentNo === 5" class="info-card focus-card">
+          <div class="card-header">
+            <div class="header-icon icon-focus">
+              <i class="el-icon-s-flag"></i>
+            </div>
+            <div class="header-text">
+              <h3>閲嶇偣瀛︿範浠ヤ笅鍐呭</h3>
+              <span>瀹為獙鏍稿績鑳藉姏鍩瑰吇涓庣煡璇嗚鐐?/span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div v-if="experiment.experimentNo === 1" class="key-concept-list">
+              <div class="concept-item">
+                <div class="concept-num">1</div>
+                <div class="concept-body">
+                  <h4>鐢熸垚寮?AI 鍩虹</h4>
+                  <p>浜嗚В鐢熸垚寮忎汉宸ユ櫤鑳界殑鍩烘湰鍘熺悊鍙婂伐浣滄柟寮忥紝璁よ瘑 AI 鍦ㄦ枃鏈敓鎴愩€佸浘鍍忕敓鎴愩€侀煶棰戠敓鎴愩€佷唬鐮佺敓鎴愮瓑棰嗗煙鐨勫簲鐢ㄥ満鏅紝鐞嗚В鐢熸垚寮?AI 鐨勬牳蹇冭兘鍔涘拰鍙戝睍瓒嬪娍銆傜啛鎮夎眴鍖呫€佽椋炴槦鐏€丮idjourney 绛夊父瑙?AI 鍒涗綔宸ュ叿锛屾帉鎻′笉鍚屽伐鍏风殑鐗圭偣鍙婇€傜敤鑼冨洿锛屼负鍚庣画鍒涗綔瀹炶返濂犲畾鍩虹銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">2</div>
+                <div class="concept-body">
+                  <h4>鎻愮ず璇嶅伐绋嬪熀纭€</h4>
+                  <p>鐞嗚В鎻愮ず璇嶏紙Prompt锛夊湪 AI 鍒涗綔涓殑閲嶈浣滅敤锛屽涔犻€氳繃鎻忚堪瀵硅薄銆侀鏍笺€佸満鏅€佸唴瀹硅姹傜瓑鏂瑰紡鍑嗙‘琛ㄨ揪闇€姹傘€傛帉鎻℃彁绀鸿瘝浼樺寲鏂规硶锛屽浼氶€氳繃澶氳疆浜や簰涓嶆柇璋冩暣鐢熸垚缁撴灉锛屾彁楂樺唴瀹硅川閲忓拰鍒涗綔鏁堢巼锛屽煿鍏讳汉涓?AI 楂樻晥鍗忎綔鐨勮兘鍔涖€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">3</div>
+                <div class="concept-body">
+                  <h4>AI 鍒涗綔娴佺▼</h4>
+                  <p>鎺屾彙 AI 鍒涗綔鐨勪竴鑸祦绋嬶紝鍖呮嫭宸ュ叿閫夊瀷銆侀渶姹傚垎鏋愩€佸垱鎰忔瀯鎬濄€佸唴瀹圭敓鎴愩€佸杞紭鍖栦互鍙婃垚鏋滄暣鐞嗕笌灞曠ず銆傜悊瑙ｄ粠鍒涙剰褰㈡垚鍒颁綔鍝佸畬鎴愮殑鍏ㄨ繃绋嬶紝浣撻獙 AI 杈呭姪鍒涗綔妯″紡锛屾彁楂橀棶棰樺垎鏋愩€佽〃杈捐璁″拰鎴愭灉鍛堢幇鑳藉姏銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">4</div>
+                <div class="concept-body">
+                  <h4>浜烘満鍗忓悓鍒涗綔</h4>
+                  <p>璁よ瘑 AI 鏄緟鍔╁伐鍏疯€岄潪瀹屽叏鏇夸唬鑰咃紝鐞嗚В鈥淎I 鐢熸垚 + 浜哄伐绛涢€?+ 浼樺寲瀹屽杽鈥濈殑鍒涗綔妯″紡銆傚浼氬埄鐢?AI 鎻愪緵鍒涙剰銆佺敓鎴愬唴瀹癸紝骞剁粨鍚堜汉宸ュ垽鏂繘琛屼慨鏀广€佽ˉ鍏呭拰浼樺寲锛屾彁鍗囧垱浣滄晥鐜囥€佸垱鏂拌兘鍔涘拰琛ㄨ揪鑳藉姏锛屽疄鐜颁汉鏈哄崗鍚屽垱浣溿€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">5</div>
+                <div class="concept-body">
+                  <h4>AI 鍒涗綔浼︾悊瑙勮寖</h4>
+                  <p>鏍戠珛鍘熷垱鎰忚瘑鍜岃矗浠绘剰璇嗭紝浜嗚В AI 鍒涗綔涓殑鐭ヨ瘑浜ф潈淇濇姢銆佸鏈瘹淇″拰鍐呭瀹夊叏瑕佹眰銆傛帉鎻¤鑼冨紩鐢ㄦ潵婧愮殑鏂规硶锛岄伩鍏嶄镜鏉冦€佹妱琚拰杩濊鍐呭锛屽吇鎴愪繚瀛樻彁绀鸿瘝銆佹搷浣滆褰曞拰鍒涗綔杩囩▼鐨勪範鎯紝鎻愰珮浣滃搧鐨勫彲淇″害鍜岃鑼冩€э紝鍩瑰吇璐熻矗浠讳娇鐢ㄤ汉宸ユ櫤鑳界殑鎰忚瘑銆?/p>
+                </div>
+              </div>
+            </div>
+            <div v-else-if="experiment.experimentNo === 2" class="key-concept-list">
+              <div class="concept-item">
+                <div class="concept-num">1</div>
+                <div class="concept-body">
+                  <h4>澶фā鍨嬪熀纭€涓庢湰鍦伴儴缃叉蹇?/h4>
+                  <p>浜嗚В澶ц瑷€妯″瀷鐨勫彂灞曠幇鐘跺強搴旂敤鍦烘櫙锛岀悊瑙ｆ湰鍦伴儴缃茬殑鎰忎箟锛岃璇嗘暟鎹殣绉佷繚鎶ゃ€佺绾胯繍琛屻€佷綆寤惰繜鍝嶅簲浠ュ強涓€у寲瀹氬埗绛変紭鍔裤€傛帉鎻″ぇ妯″瀷杩愯鎵€闇€鐨勮蒋浠剁幆澧冨拰纭欢鏉′欢锛岀悊瑙ｆ湰鍦?AI 绯荤粺鐨勫熀鏈粍鎴愮粨鏋勩€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">2</div>
+                <div class="concept-body">
+                  <h4>Ollama 妗嗘灦涓庢ā鍨嬬鐞?/h4>
+                  <p>璁よ瘑 Ollama 鐨勫姛鑳戒笌浣滅敤锛屾帉鎻℃鏋跺畨瑁呫€佺幆澧冮獙璇佷互鍙婃ā鍨嬬鐞嗘柟娉曘€傚涔犲父鐢ㄥ懡浠ょ殑浣跨敤鏂瑰紡锛岃兘澶熷畬鎴愭ā鍨嬩笅杞姐€佸惎鍔ㄣ€佹煡鐪嬪拰鍒犻櫎绛夋搷浣滐紝鐞嗚В Ollama 鍦ㄦ湰鍦板ぇ妯″瀷閮ㄧ讲涓殑鏍稿績浣滅敤銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">3</div>
+                <div class="concept-body">
+                  <h4>DeepSeek 妯″瀷閮ㄧ讲涓庡弬鏁伴€夋嫨</h4>
+                  <p>浜嗚В DeepSeek 绯诲垪妯″瀷鐨勭壒鐐癸紝瀛︿範涓嶅悓鍙傛暟瑙勬ā妯″瀷鐨勫尯鍒紝鑳藉鏍规嵁璁＄畻鏈虹‖浠堕厤缃€夋嫨鍚堥€傜殑妯″瀷鐗堟湰銆傛帉鎻℃ā鍨嬩笅杞姐€佽繍琛屽強娴嬭瘯娴佺▼锛岀悊瑙ｆā鍨嬪弬鏁拌妯′笌鎬ц兘銆佽祫婧愭秷鑰椾箣闂寸殑鍏崇郴銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">4</div>
+                <div class="concept-body">
+                  <h4>AnythingLLM 涓庣煡璇嗗簱鏋勫缓</h4>
+                  <p>鎺屾彙 AnythingLLM 鐨勫畨瑁呬笌閰嶇疆鏂规硶锛屽疄鐜版湰鍦版ā鍨嬪彲瑙嗗寲浜や簰銆傚涔犱笂浼犳枃妗ｃ€佹瀯寤虹煡璇嗗簱鍜屾櫤鑳介棶绛旂郴缁熺殑鏂规硶锛岀悊瑙ｅぇ妯″瀷缁撳悎鐭ヨ瘑搴撳疄鐜扮鏈夊寲搴旂敤鐨勫熀鏈師鐞嗭紝鎻愰珮淇℃伅绠＄悊涓庣煡璇嗗簲鐢ㄨ兘鍔涖€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">5</div>
+                <div class="concept-body">
+                  <h4>澶фā鍨嬪簲鐢ㄤ笌闂鎺掓煡</h4>
+                  <p>鐔熸倝鏈湴閮ㄧ讲鐨勫畬鏁存祦绋嬶紝鎺屾彙妯″瀷杩愯娴嬭瘯鍜屽父瑙侀棶棰樺鐞嗘柟娉曘€傜悊瑙ｇ‖浠惰祫婧愩€佹ā鍨嬪弬鏁颁互鍙婄郴缁熺幆澧冧箣闂寸殑鍏崇郴锛屾彁楂樺姩鎵嬪疄璺佃兘鍔涘拰鑷富瑙ｅ喅闂鑳藉姏锛屽煿鍏婚儴缃层€佽皟璇曞拰缁存姢浜哄伐鏅鸿兘绯荤粺鐨勫熀鏈礌鍏汇€?/p>
+                </div>
+              </div>
+            </div>
+
+            <div v-else-if="experiment.experimentNo === 3" class="key-concept-list">
+              <div class="concept-item">
+                <div class="concept-num">1</div>
+                <div class="concept-body">
+                  <h4>AI Agent 涓庢櫤鑳戒綋鍩虹</h4>
+                  <p>浜嗚В AI Agent 鐨勫熀鏈蹇靛拰搴旂敤鍦烘櫙锛岀悊瑙ｆ櫤鑳戒綋鐨勭粍鎴愮粨鏋勫強宸ヤ綔鍘熺悊銆傝璇嗘櫤鑳戒綋鍦ㄦ櫤鑳藉鏈嶃€佺煡璇嗛棶绛斻€佸姙鍏姪鎵嬬瓑棰嗗煙鐨勫簲鐢ㄦ柟寮忥紝鎺屾彙鏅鸿兘浣撱€佸伐浣滄祦銆佺煡璇嗗簱鍜屽ぇ妯″瀷涔嬮棿鐨勫叧绯伙紝鐞嗚В澶фā鍨嬪簲鐢ㄥ紑鍙戠殑鍩烘湰妗嗘灦銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">2</div>
+                <div class="concept-body">
+                  <h4>鐭ヨ瘑搴撴瀯寤轰笌淇℃伅绠＄悊</h4>
+                  <p>瀛︿範鐭ヨ瘑搴撶殑鍒涘缓鏂规硶锛屾帉鎻℃枃妗ｅ鍏ャ€佺煡璇嗙鐞嗗拰鏁版嵁缁存姢绛夋搷浣溿€傜悊瑙ｇ煡璇嗗簱澧炲己鐢熸垚锛圧AG锛夌殑鍩烘湰鎬濇兂锛屼娇鏅鸿兘浣撹兘澶熺粨鍚堝閮ㄧ煡璇嗗畬鎴愭洿鍔犲噯纭殑闂瓟锛屾彁楂樺ぇ妯″瀷鍦ㄥ瀭鐩撮鍩熶腑鐨勫簲鐢ㄨ兘鍔涖€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">3</div>
+                <div class="concept-body">
+                  <h4>宸ヤ綔娴佷笌鑺傜偣缂栨帓</h4>
+                  <p>璁よ瘑宸ヤ綔娴佺殑杩愯鏈哄埗锛屾帉鎻″紑濮嬭妭鐐广€佹剰鍥捐瘑鍒妭鐐广€佺煡璇嗗簱妫€绱㈣妭鐐广€佸ぇ妯″瀷鑺傜偣鍜岃緭鍑鸿妭鐐圭瓑鍔熻兘銆傚涔犻€氳繃鑺傜偣缂栨帓鏋勫缓鏅鸿兘浣撲笟鍔℃祦绋嬶紝鐞嗚В涓嶅悓鑺傜偣涔嬮棿鐨勬暟鎹紶閫掑叧绯伙紝鎻愰珮鏅鸿兘搴旂敤璁捐鑳藉姏銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">4</div>
+                <div class="concept-body">
+                  <h4>鎻愮ず璇嶅伐绋嬩笌鎰忓浘璇嗗埆</h4>
+                  <p>鎺屾彙绯荤粺鎻愮ず璇嶅拰鐢ㄦ埛鎻愮ず璇嶇殑璁捐鏂规硶锛屽涔犲浣曢€氳繃 Prompt 绾︽潫妯″瀷琛屼负锛屾彁楂樺洖绛旇川閲忋€傜悊瑙ｆ剰鍥捐瘑鍒満鍒讹紝鑳藉鍖哄垎浜у搧鐩稿叧闂鍜岄潪浜у搧闂锛屽疄鐜版洿鍔犲噯纭€佸彲闈犵殑浜烘満浜や簰浣撻獙銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">5</div>
+                <div class="concept-body">
+                  <h4>澶фā鍨嬪簲鐢ㄥ紑鍙戜笌娴嬭瘯</h4>
+                  <p>瀛︿範鍒╃敤澶фā鍨嬪畬鎴愮煡璇嗛棶绛斻€佹櫤鑳藉鏈嶇瓑搴旂敤寮€鍙戯紝鎺屾彙鏅鸿兘浣撳垱寤恒€佸姛鑳芥祴璇曞拰缁撴灉浼樺寲鏂规硶銆傞€氳繃澶氳疆瀵硅瘽鍜屽疄闄呮祴璇曪紝鎻愰珮鍙戠幇闂銆佸垎鏋愰棶棰樺拰瑙ｅ喅闂鐨勮兘鍔涳紝鍩瑰吇澶фā鍨嬪簲鐢ㄥ紑鍙戞€濈淮銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">6</div>
+                <div class="concept-body">
+                  <h4>浜烘満鍗忓悓涓庢櫤鑳藉簲鐢ㄥ疄璺?/h4>
+                  <p>鐞嗚В鈥滅煡璇嗗簱 + 澶фā鍨?+ 宸ヤ綔娴佲€濈殑鏅鸿兘搴旂敤妯″紡锛屼綋楠?AI Agent 鍦ㄥ疄闄呭満鏅腑鐨勫簲鐢ㄤ环鍊笺€傞€氳繃鏋勫缓鏅鸿兘浠撳偍瀹㈡湇绯荤粺锛岃璇嗕汉宸ユ櫤鑳芥妧鏈湪浼佷笟鏈嶅姟銆佷俊鎭鐞嗗拰鑷姩鍖栧姙鍏腑鐨勪綔鐢紝鎻愰珮鍒涙柊瀹炶返鑳藉姏鍜岀郴缁熻璁¤兘鍔涖€?/p>
+                </div>
+              </div>
+            </div>
+            <div v-else-if="experiment.experimentNo === 4" class="key-concept-list">
+              <div class="concept-item">
+                <div class="concept-num">1</div>
+                <div class="concept-body">
+                  <h4>AI Agent 涓庢櫤鑳戒唬鐞嗗熀纭€</h4>
+                  <p>浜嗚В AI Agent 鐨勫熀鏈蹇靛拰宸ヤ綔鏂瑰紡锛岃璇嗘櫤鑳戒唬鐞嗗湪鑷姩鍔炲叕銆佷唬鐮佺敓鎴愩€佷换鍔℃墽琛岀瓑鍦烘櫙涓殑搴旂敤銆傜悊瑙?Agent 鐨勮鑹茶瀹氥€佷换鍔¤鍒掍互鍙婂宸ュ叿鍗忓悓鏈哄埗锛屾帉鎻?AI 浠庣悊瑙ｉ渶姹傚埌瀹屾垚浠诲姟鐨勫熀鏈祦绋嬨€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">2</div>
+                <div class="concept-body">
+                  <h4>QCLAW 鐜閰嶇疆涓庡熀纭€浣跨敤</h4>
+                  <p>鎺屾彙 QCLAW 鐨勪笅杞姐€佸畨瑁呫€佺櫥褰曞拰鍩虹閰嶇疆鏂规硶锛岀啛鎮変富鐣岄潰銆佺Н鍒嗘満鍒朵互鍙婅繙绋嬭繛鎺ュ姛鑳姐€備簡瑙ｅ钩鍙拌繍琛屾柟寮忓拰鍩烘湰鎿嶄綔娴佺▼锛屼负鍚庣画 AI 鑷姩鍖栧簲鐢ㄥ疄璺靛瀹氬熀纭€銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">3</div>
+                <div class="concept-body">
+                  <h4>Skills 鎶€鑳界郴缁熶笌宸ュ叿璋冪敤</h4>
+                  <p>鐞嗚В Skills 鐨勪綔鐢ㄦ満鍒讹紝瀛︿範閫氳繃 SkillHub 瀹夎鍜岀鐞嗘妧鑳姐€傛帉鎻¤吘璁細璁瓑澶栭儴宸ュ叿鐨勬巿鏉冧笌璋冪敤鏂规硶锛岀悊瑙ｅぇ妯″瀷缁撳悎宸ュ叿鎵ц瀹為檯浠诲姟鐨勮繃绋嬶紝鎻愰珮 AI 鑷姩鍔炲叕鑳藉姏銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">4</div>
+                <div class="concept-body">
+                  <h4>鑷畾涔?Agent 鏋勫缓</h4>
+                  <p>瀛︿範鍒涘缓涓撳睘 Agent锛屾帉鎻¤鑹茶瀹氥€佺洰鏍囨弿杩般€佺害鏉熻鍒欎互鍙婃妧鑳界粦瀹氭柟娉曘€傜悊瑙ｆ櫤鑳戒綋涓€у寲閰嶇疆鏈哄埗锛岃兘澶熸牴鎹笉鍚岄渶姹傛瀯寤轰笓鐢?AI 鍔╂墜锛屾彁楂樹换鍔℃墽琛屾晥鐜囧拰鏅鸿兘鍖栨按骞炽€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">5</div>
+                <div class="concept-body">
+                  <h4>AI 杈呭姪寮€鍙戜笌浠ｇ爜鐢熸垚</h4>
+                  <p>鎺屾彙鍒╃敤 QCLAW 鐢熸垚浠ｇ爜鍜屽簲鐢ㄧ殑鏂规硶锛屼綋楠岄€氳繃鑷劧璇█瀹屾垚灏忔父鎴忓紑鍙戙€佹枃浠剁敓鎴愪笌璺緞绠＄悊绛夋搷浣溿€傜悊瑙?AI 杈呭姪缂栫▼妯″紡锛屾彁楂樹唬鐮佺敓鎴愩€佷慨鏀瑰拰璋冭瘯鑳藉姏锛屽煿鍏讳汉鏈哄崗鍚屽紑鍙戞€濈淮銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">6</div>
+                <div class="concept-body">
+                  <h4>鑷姩鍖栦换鍔′笌闂瑙ｅ喅鑳藉姏</h4>
+                  <p>瀛︿範鍒╃敤 AI 瀹屾垚浼氳鍒涘缓銆佹枃浠剁鐞嗗拰搴旂敤鐢熸垚绛夎嚜鍔ㄥ寲浠诲姟锛屾帉鎻′换鍔℃墽琛岀粨鏋滈獙璇佸拰闂鎺掓煡鏂规硶銆傛彁楂樼嫭绔嬪疄璺佃兘鍔涳紝鍩瑰吇鍒╃敤鏅鸿兘浠ｇ悊瑙ｅ喅瀹為檯闂鍜屼紭鍖栧伐浣滄祦绋嬬殑鑳藉姏銆?/p>
+                </div>
+              </div>
+            </div>
+            <div v-else-if="experiment.experimentNo === 5" class="key-concept-list">
+              <div class="concept-item">
+                <div class="concept-num">1</div>
+                <div class="concept-body">
+                  <h4>PyTorch 鍩虹涓庡紶閲忔搷浣?/h4>
+                  <p>瀛︿範 PyTorch 妗嗘灦鐨勫熀鏈娇鐢ㄦ柟娉曪紝鎺屾彙 Tensor 鏁版嵁缁撴瀯鐨勫垱寤恒€佽浆鎹笌璁＄畻鏂瑰紡銆傜悊瑙?GPU/CPU 璁惧鍒囨崲鏈哄埗锛屼负娣卞害瀛︿範璁＄畻鍔犻€熸彁渚涘熀纭€鑳藉姏銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">2</div>
+                <div class="concept-body">
+                  <h4>MNIST 鏁版嵁闆嗕笌鏁版嵁棰勫鐞?/h4>
+                  <p>浜嗚В MNIST 鎵嬪啓鏁板瓧鏁版嵁闆嗙殑缁撴瀯锛?8脳28 鐏板害鍥惧儚锛夛紝瀛︿範 torchvision.datasets 鐨勪娇鐢ㄦ柟娉曘€傛帉鎻℃暟鎹澶勭悊娴佺▼锛屽寘鎷?ToTensor 杞崲銆丯ormalize 鏍囧噯鍖栥€丏ataLoader 鎵归噺鍔犺浇涓?shuffle 鎿嶄綔銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">3</div>
+                <div class="concept-body">
+                  <h4>BP 绁炵粡缃戠粶缁撴瀯璁捐</h4>
+                  <p>鐞嗚В澶氬眰鎰熺煡鏈猴紙MLP锛夌粨鏋勶紝鍖呮嫭杈撳叆灞傦紙28脳28=784缁达級銆侀殣钘忓眰锛堝 300銆?00 绁炵粡鍏冿級銆佽緭鍑哄眰锛?0鍒嗙被锛夈€傛帉鎻?nn.Linear銆丷eLU 婵€娲诲嚱鏁颁互鍙?Sequential 妯″潡鐨勪娇鐢ㄦ柟娉曪紝鐞嗚В缃戠粶灞傜骇缁撴瀯璁捐鎬濊矾銆?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">4</div>
+                <div class="concept-body">
+                  <h4>鍓嶅悜浼犳挱涓庡弽鍚戜紶鎾満鍒?/h4>
+                  <p>鎺屾彙绁炵粡缃戠粶鏍稿績璁粌娴佺▼锛氬墠鍚戜紶鎾紙Forward锛夋暟鎹緭鍏?鈫?缃戠粶璁＄畻 鈫?杈撳嚭缁撴灉锛涙崯澶辫绠楋紙Loss锛変娇鐢?CrossEntropyLoss 璁＄畻璇樊锛涘弽鍚戜紶鎾紙Backward锛夎绠楁搴︼紱鍙傛暟鏇存柊锛圤ptimizer锛塖GD / Momentum 鏇存柊鏉冮噸銆傜悊瑙?loss.backward() 涓?optimizer.step() 鐨勪綔鐢ㄣ€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">5</div>
+                <div class="concept-body">
+                  <h4>妯″瀷璁粌涓庝紭鍖栨柟娉?/h4>
+                  <p>瀛︿範瀹屾暣璁粌娴佺▼锛屽寘鎷?batch 璁粌鏈哄埗銆乪poch 杩唬璁粌銆佸涔犵巼璋冩暣锛圠earning Rate Decay锛夈€佸姩閲忎紭鍖栵紙Momentum锛夈€傜悊瑙ｈ缁冮泦涓庢祴璇曢泦鐨勫尯鍒互鍙婃ā鍨嬫硾鍖栬兘鍔涜瘎浼版柟娉曘€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">6</div>
+                <div class="concept-body">
+                  <h4>妯″瀷璇勪及涓庡彲瑙嗗寲鍒嗘瀽</h4>
+                  <p>鎺屾彙妯″瀷鎬ц兘璇勪及鏂规硶锛屽寘鎷?Loss 鏇茬嚎鍒嗘瀽銆丄ccuracy锛堝噯纭巼锛夎绠椼€乀rain/Test 瀵规瘮鍒嗘瀽銆傚涔犱娇鐢?matplotlib 杩涜璁粌杩囩▼鍙鍖栵紝鍒嗘瀽妯″瀷鏀舵暃鎯呭喌涓庤缁冩晥鏋滃彉鍖栬秼鍔裤€?/p>
+                </div>
+              </div>
+              <div class="concept-item">
+                <div class="concept-num">7</div>
+                <div class="concept-body">
+                  <h4>娣卞害瀛︿範宸ョ▼瀹炶返鑳藉姏</h4>
+                  <p>閫氳繃瀹屾暣瀹為獙娴佺▼锛屽煿鍏荤缁忕綉缁滄ā鍨嬫惌寤鸿兘鍔涖€佹暟鎹鐞嗕笌璁粌娴佺▼璁捐鑳藉姏銆佹ā鍨嬭皟鍙備笌缁撴瀯浼樺寲鑳藉姏銆佸疄楠岀粨鏋滃垎鏋愪笌鍙鍖栬〃杈捐兘鍔涖€?/p>
+                </div>
+              </div>
+            </div>
+            <div v-if="experiment.experimentNo === 1" class="concept-summary">
+              <div class="summary-label">鎬荤粨</div>
+              <p>閫氳繃鏈疄楠岋紝瀛︿範鐢熸垚寮?AI 鐨勫熀鏈師鐞嗗拰鎻愮ず璇嶈璁℃柟娉曪紝鎺屾彙 AI 杈呭姪鍒涗綔娴佺▼涓庝汉鏈哄崗鍚屾ā寮忥紝鎻愬崌鍒涙柊瀹炶返鑳藉姏锛屾爲绔嬪師鍒涖€佽鑼冦€佽礋璐ｄ换鐨勪汉宸ユ櫤鑳藉簲鐢ㄦ剰璇嗐€?/p>
+            </div>
+            <div v-else-if="experiment.experimentNo === 2" class="concept-summary">
+              <div class="summary-label">鎬荤粨</div>
+              <p>閫氳繃鏈疄楠岋紝鎺屾彙澶фā鍨嬫湰鍦伴儴缃茬殑鍩烘湰鍘熺悊涓庢搷浣滄祦绋嬶紝鐞嗚В妯″瀷杩愯鏈哄埗鍜岀煡璇嗗簱鏋勫缓鏂规硶锛屾彁鍗囦汉宸ユ櫤鑳藉簲鐢ㄥ疄璺佃兘鍔涳紝鍩瑰吇鏁版嵁瀹夊叏鎰忚瘑鍜岃嚜涓婚儴缃层€佽皟璇曚笌缁存姢澶фā鍨嬬郴缁熺殑鑳藉姏銆?/p>
+            </div>
+            <div v-else-if="experiment.experimentNo === 3" class="concept-summary">
+              <div class="summary-label">鎬荤粨</div>
+              <p>閫氳繃鏈疄楠岋紝鎺屾彙 AI Agent 鐨勫熀鏈師鐞嗕笌鏋勫缓娴佺▼锛岀悊瑙ｇ煡璇嗗簱澧炲己銆佸伐浣滄祦缂栨帓鍜屾彁绀鸿瘝璁捐鏂规硶锛屾彁鍗囧ぇ妯″瀷搴旂敤寮€鍙戣兘鍔涳紝鍩瑰吇鍒╃敤浜哄伐鏅鸿兘瑙ｅ喅瀹為檯闂鐨勮兘鍔涗笌鍒涙柊鎰忚瘑銆?/p>
+            </div>
+            <div v-else-if="experiment.experimentNo === 4" class="concept-summary">
+              <div class="summary-label">鎬荤粨</div>
+              <p>閫氳繃鏈疄楠岋紝鎺屾彙 AI Agent 涓?Skills 鎶€鑳借皟鐢ㄦ満鍒讹紝鐞嗚В鏅鸿兘浠ｇ悊涓庡伐鍏峰崗鍚屽伐浣滅殑鍘熺悊锛屾彁鍗?AI 鑷姩鍔炲叕銆佽緟鍔╁紑鍙戝拰浠诲姟鎵ц鑳藉姏锛屽煿鍏诲埄鐢ㄦ櫤鑳戒綋瑙ｅ喅瀹為檯闂鍜屽疄鐜颁汉鏈哄崗鍚岀殑鍒涙柊瀹炶返鑳藉姏銆?/p>
+            </div>
+            <div v-else-if="experiment.experimentNo === 5" class="concept-summary">
+              <div class="summary-label">鎬荤粨</div>
+              <p>閫氳繃鏈疄楠岋紝鎺屾彙鍩轰簬 PyTorch 鐨?BP 绁炵粡缃戠粶鏋勫缓涓庤缁冩柟娉曪紝鐞嗚В鎵嬪啓鏁板瓧璇嗗埆浠诲姟鐨勫畬鏁存祦绋嬶紝鑳藉瀹屾垚鏁版嵁澶勭悊銆佹ā鍨嬭璁°€佽缁冧紭鍖栦笌缁撴灉鍒嗘瀽锛屾彁鍗囨繁搴﹀涔犳ā鍨嬬殑宸ョ▼瀹炶返鑳藉姏涓庨棶棰樺垎鏋愯兘鍔涖€?/p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-title">
+            <i class="el-icon-s-operation"></i>
+            <span>瀹為獙瀵艰埅</span>
+          </div>
+          <div class="sidebar-list">
+            <div
+              v-for="item in experimentList"
+              :key="item.id"
+              class="sidebar-item"
+              :class="{ active: item.id === experiment.id }"
+              @click="switchExperiment(item)"
+            >
+              <div class="item-no">{{ item.experimentNo }}</div>
+              <div class="item-info">
+                <span class="item-name">{{ item.title }}</span>
+                <span class="item-desc">{{ item.description }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import api from '@/api'
+
+export default {
+  name: 'PracticalExperimentDetail',
+  data() {
+    return {
+      experiment: {
+        id: null,
+        experimentNo: '',
+        title: '',
+        description: '',
+        theoryContent: '',
+        requirementContent: ''
+      },
+      experimentList: []
+    }
+  },
+  created() {
+    this.loadExperiment()
+    this.loadExperimentList()
+  },
+  methods: {
+    loadExperiment() {
+      const query = this.$route.query
+      this.experiment = {
+        id: query.id ? parseInt(query.id, 10) : null,
+        experimentNo: query.experimentNo ? parseInt(query.experimentNo, 10) : null,
+        title: query.title || '',
+        description: query.description || '',
+        theoryContent: query.theoryContent || '',
+        requirementContent: query.requirementContent || ''
+      }
+    },
+    async loadExperimentList() {
+      try {
+        const res = await api.experiment.getAssignments()
+        if (res.code === 200) {
+          this.experimentList = res.data || []
+        }
+      } catch (error) {
+        console.error('鍔犺浇瀹為獙鍒楄〃澶辫触:', error)
+      }
+    },
+    goBack() {
+      this..push({
+        path: '/practical-ability'
+      })
+    },
+    downloadPpt() {
+      const link = document.createElement('a')
+      link.href = '/templates/2-鏈湴閮ㄧ讲AI澶фā鍨媝pt.pptx'
+      link.download = '2-鏈湴閮ㄧ讲AI澶фā鍨媝pt.pptx'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    },
+    openVideo() {
+      window.open('https://space.bilibili.com/517221395', '_blank')
+    },
+    openDoc() {
+      window.open('https://www.coze.cn/docs', '_blank')
+    },
+    openVideo4() {
+      window.open('https://www.bilibili.com/video/BV1LXE16gEku/', '_blank')
+    },
+    openVideo5() {
+      window.open('https://www.bilibili.com/video/BV1Y7411d7Ys/', '_blank')
+    },
+    switchExperiment(item) {
+      if (item.id === this.experiment.id) return
+      this.$router.push({
+        path: '/practical-experiment-detail',
+        query: {
+          id: item.id,
+          experimentNo: item.experimentNo,
+          title: item.title,
+          description: item.description,
+          theoryContent: item.theoryContent,
+          requirementContent: item.requirementContent
+        }
+      })
+      this.experiment = { ...item }
+    },
+    getExperimentIcon(no) {
+      const icons = ['el-icon-magic-stick', 'el-icon-cpu', 'el-icon-s-custom', 'el-icon-data-analysis', 'el-icon-s-platform']
+      return icons[(no - 1) % icons.length] || 'el-icon-s-opportunity'
+    }
+  }
+}
+</script>
+
+<style scoped>
+.experiment-detail-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #1f2d3d;
+}
+
+.detail-header-bar {
+  margin-bottom: 20px;
+}
+
+.detail-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 40px 48px;
+  background: linear-gradient(135deg, #f0f2ff 0%, #e8e4f3 100%);
+  border-radius: 16px;
+  color: #303133;
+  margin-bottom: 28px;
+  box-shadow: 0 10px 40px rgba(102, 126, 234, 0.12);
+  border: 1px solid rgba(102, 126, 234, 0.15);
+}
+
+.hero-content {
+  flex: 1;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgba(102, 126, 234, 0.12);
+  color: #667eea;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.hero-title {
+  margin: 0 0 12px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #303133;
+  letter-spacing: 0.5px;
+}
+
+.hero-desc {
+  margin: 0;
+  font-size: 15px;
+  color: #606266;
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+.hero-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  flex-shrink: 0;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
+}
+
+.detail-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+}
+
+.detail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-card {
+  background: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.3s ease;
+}
+
+.info-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 26px;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.icon-theory {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+}
+
+.icon-focus {
+  background: linear-gradient(135deg, #f56c6c 0%, #ff8c8c 100%);
+}
+
+.icon-requirement {
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+}
+
+.icon-ppt {
+  background: linear-gradient(135deg, #e6a23c 0%, #f5c842 100%);
+}
+
+.icon-video {
+  background: linear-gradient(135deg, #00a1d6 0%, #fb7299 100%);
+}
+
+.icon-doc {
+  background: linear-gradient(135deg, #165dff 0%, #36cfc9 100%);
+}
+
+.header-text h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: #1f2d3d;
+}
+
+.header-text span {
+  font-size: 13px;
+  color: #909399;
+}
+
+.card-body {
+  padding: 26px;
+}
+
+.content-text {
+  color: #344054;
+  line-height: 2;
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+
+.key-concept-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2d3d;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.key-concept-list {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.key-concept-list::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(to bottom, #d0d4f7, #d8d0e8);
+}
+
+.concept-item {
+  position: relative;
+  padding-left: 56px;
+  padding-bottom: 28px;
+}
+
+.concept-item:last-child {
+  padding-bottom: 0;
+}
+
+.concept-num {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f0f2ff 0%, #e8e4f3 100%);
+  color: #667eea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+.concept-body h4 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: #1f2d3d;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.concept-body p {
+  margin: 0;
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.9;
+}
+
+.concept-summary {
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #f0f2ff 0%, #e8e4f3 100%);
+  border-radius: 12px;
+  color: #303133;
+  border: 1px solid rgba(102, 126, 234, 0.15);
+}
+
+.concept-summary .summary-label {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 10px;
+}
+
+.concept-summary p {
+  margin: 0;
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+}
+
+.ppt-file {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ppt-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.ppt-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ppt-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2d3d;
+  margin-bottom: 6px;
+}
+
+.ppt-desc {
+  font-size: 13px;
+  color: #606266;
+  line-height: 1.7;
+}
+
+.ppt-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.video-file {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.video-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00a1d6 0%, #fb7299 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.video-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.video-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2d3d;
+  margin-bottom: 6px;
+}
+
+.video-desc {
+  font-size: 13px;
+  color: #606266;
+  line-height: 1.7;
+}
+
+.video-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.doc-file {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.doc-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #165dff 0%, #36cfc9 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.doc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2d3d;
+  margin-bottom: 6px;
+}
+
+.doc-desc {
+  font-size: 13px;
+  color: #606266;
+  line-height: 1.7;
+}
+
+.doc-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.detail-sidebar {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+
+.sidebar-card {
+  background: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2d3d;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.sidebar-title i {
+  font-size: 18px;
+  color: #409eff;
+}
+
+.sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 1px solid transparent;
+}
+
+.sidebar-item:hover {
+  background: #f8fafc;
+  border-color: #e4e7ed;
+}
+
+.sidebar-item.active {
+  background: linear-gradient(135deg, #f0f2ff 0%, #f8f7fc 100%);
+  border-color: #667eea;
+}
+
+.item-no {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2d3d;
+}
+
+.item-desc {
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .detail-container {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-sidebar {
+    position: static;
+  }
+
+  .detail-hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 30px 24px;
+  }
+
+  .hero-title {
+    font-size: 24px;
+  }
+
+  .hero-icon {
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+  }
+}
+
+/* ===== Theme 2 (Pink) ===== */
+.theme-2 .detail-hero {
+  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+  box-shadow: 0 10px 40px rgba(245, 87, 108, 0.12);
+  border-color: rgba(245, 87, 108, 0.15);
+}
+.theme-2 .hero-badge {
+  background: rgba(245, 87, 108, 0.12);
+  color: #f5576c;
+}
+.theme-2 .hero-icon {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  box-shadow: 0 8px 24px rgba(245, 87, 108, 0.25);
+}
+.theme-2 .key-concept-list::before {
+  background: linear-gradient(to bottom, #f8bbd0, #f48fb1);
+}
+.theme-2 .concept-num {
+  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+  color: #f5576c;
+  box-shadow: 0 4px 12px rgba(245, 87, 108, 0.15);
+  border-color: rgba(245, 87, 108, 0.2);
+}
+.theme-2 .concept-summary {
+  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+  border-color: rgba(245, 87, 108, 0.15);
+}
+.theme-2 .concept-summary .summary-label {
+  color: #f5576c;
+}
+.theme-2 .sidebar-item.active {
+  background: linear-gradient(135deg, #fce4ec 0%, #fdf2f4 100%);
+  border-color: #f5576c;
+}
+.theme-2 .item-no {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+.theme-2 .sidebar-title i {
+  color: #f5576c;
+}
+
+/* ===== Theme 3 (Sky Blue) ===== */
+.theme-3 .detail-hero {
+  background: linear-gradient(135deg, #e3f2fd 0%, #b3e5fc 100%);
+  box-shadow: 0 10px 40px rgba(79, 172, 254, 0.12);
+  border-color: rgba(79, 172, 254, 0.15);
+}
+.theme-3 .hero-badge {
+  background: rgba(79, 172, 254, 0.12);
+  color: #4facfe;
+}
+.theme-3 .hero-icon {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  box-shadow: 0 8px 24px rgba(79, 172, 254, 0.25);
+}
+.theme-3 .key-concept-list::before {
+  background: linear-gradient(to bottom, #b3e5fc, #81d4fa);
+}
+.theme-3 .concept-num {
+  background: linear-gradient(135deg, #e3f2fd 0%, #b3e5fc 100%);
+  color: #4facfe;
+  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.15);
+  border-color: rgba(79, 172, 254, 0.2);
+}
+.theme-3 .concept-summary {
+  background: linear-gradient(135deg, #e3f2fd 0%, #b3e5fc 100%);
+  border-color: rgba(79, 172, 254, 0.15);
+}
+.theme-3 .concept-summary .summary-label {
+  color: #4facfe;
+}
+.theme-3 .sidebar-item.active {
+  background: linear-gradient(135deg, #e3f2fd 0%, #f2fafe 100%);
+  border-color: #4facfe;
+}
+.theme-3 .item-no {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+.theme-3 .sidebar-title i {
+  color: #4facfe;
+}
+
+/* ===== Theme 4 (Green) ===== */
+.theme-4 .detail-hero {
+  background: linear-gradient(135deg, #e8f5e9 0%, #b9f6ca 100%);
+  box-shadow: 0 10px 40px rgba(67, 233, 123, 0.12);
+  border-color: rgba(67, 233, 123, 0.15);
+}
+.theme-4 .hero-badge {
+  background: rgba(67, 233, 123, 0.12);
+  color: #2e7d32;
+}
+.theme-4 .hero-icon {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  box-shadow: 0 8px 24px rgba(67, 233, 123, 0.25);
+}
+.theme-4 .key-concept-list::before {
+  background: linear-gradient(to bottom, #b9f6ca, #a5d6a7);
+}
+.theme-4 .concept-num {
+  background: linear-gradient(135deg, #e8f5e9 0%, #b9f6ca 100%);
+  color: #2e7d32;
+  box-shadow: 0 4px 12px rgba(67, 233, 123, 0.15);
+  border-color: rgba(67, 233, 123, 0.2);
+}
+.theme-4 .concept-summary {
+  background: linear-gradient(135deg, #e8f5e9 0%, #b9f6ca 100%);
+  border-color: rgba(67, 233, 123, 0.15);
+}
+.theme-4 .concept-summary .summary-label {
+  color: #2e7d32;
+}
+.theme-4 .sidebar-item.active {
+  background: linear-gradient(135deg, #e8f5e9 0%, #f4fdf6 100%);
+  border-color: #43e97b;
+}
+.theme-4 .item-no {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+.theme-4 .sidebar-title i {
+  color: #43e97b;
+}
+
+/* ===== Theme 5 (Pink-Yellow) ===== */
+.theme-5 .detail-hero {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffecb3 100%);
+  box-shadow: 0 10px 40px rgba(250, 112, 154, 0.12);
+  border-color: rgba(250, 112, 154, 0.15);
+}
+.theme-5 .hero-badge {
+  background: rgba(250, 112, 154, 0.12);
+  color: #fa709a;
+}
+.theme-5 .hero-icon {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  box-shadow: 0 8px 24px rgba(250, 112, 154, 0.25);
+}
+.theme-5 .key-concept-list::before {
+  background: linear-gradient(to bottom, #ffecb3, #ffe082);
+}
+.theme-5 .concept-num {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffecb3 100%);
+  color: #e65100;
+  box-shadow: 0 4px 12px rgba(250, 112, 154, 0.15);
+  border-color: rgba(250, 112, 154, 0.2);
+}
+.theme-5 .concept-summary {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffecb3 100%);
+  border-color: rgba(250, 112, 154, 0.15);
+}
+.theme-5 .concept-summary .summary-label {
+  color: #e65100;
+}
+.theme-5 .sidebar-item.active {
+  background: linear-gradient(135deg, #fff3e0 0%, #fffbf2 100%);
+  border-color: #fa709a;
+}
+.theme-5 .item-no {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+.theme-5 .sidebar-title i {
+  color: #fa709a;
+}
+</style>
+

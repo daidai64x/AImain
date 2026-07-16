@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PDF Cover Renderer</title>
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #f3f4f6;
+    }
+    body {
+      display: grid;
+      place-items: start center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    canvas {
+      background: #fff;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="pdf-canvas"></canvas>
+  <script type="module">
+    import * as pdfjsLib from './pdfjs/pdf.min.mjs'
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = './pdfjs/pdf.worker.min.mjs'
+
+    const params = new URLSearchParams(location.search)
+    const file = params.get('file')
+    const width = Number(params.get('width') || 900)
+    const canvas = document.getElementById('pdf-canvas')
+    const context = canvas.getContext('2d')
+
+    async function render() {
+      const pdf = await pdfjsLib.getDocument(file).promise
+      const page = await pdf.getPage(1)
+      const initial = page.getViewport({ scale: 1 })
+      const viewport = page.getViewport({ scale: width / initial.width })
+      canvas.width = Math.ceil(viewport.width)
+      canvas.height = Math.ceil(viewport.height)
+      await page.render({ canvasContext: context, viewport }).promise
+      document.body.dataset.ready = '1'
+    }
+
+    render().catch(error => {
+      document.body.dataset.ready = 'error'
+      document.body.textContent = error.message
+    })
+  </script>
+</body>
+</html>

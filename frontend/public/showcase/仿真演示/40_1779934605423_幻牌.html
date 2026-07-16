@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>灵枢幻牌 | 宿命之书 · 魂印之手</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #030107;
+            font-family: 'Noto Serif SC', serif;
+            cursor: none;
+        }
+
+        #container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, #0d0a20 0%, #020006 70%, #000001 100%);
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #0a0718 0%, #010003 100%);
+            color: #e6c87a;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 1.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            backdrop-filter: blur(3px);
+        }
+
+        #overlay p {
+            letter-spacing: 8px;
+            font-size: 26px;
+            font-weight: 400;
+            animation: pulse 2.4s infinite;
+            text-shadow: 0 0 20px rgba(230, 200, 120, 0.8);
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        #overlay .overlay-sub {
+            font-size: 13px;
+            margin-top: 26px;
+            opacity: 0.7;
+            letter-spacing: 3px;
+            animation: pulse-sub 2.4s infinite 0.3s;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.5;
+                transform: scale(0.97);
+                letter-spacing: 6px;
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.02);
+                letter-spacing: 10px;
+            }
+        }
+
+        @keyframes pulse-sub {
+            0%, 100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 0.85;
+            }
+        }
+
+        #ui-guide {
+            position: fixed;
+            top: 24px;
+            left: 28px;
+            z-index: 20;
+            color: rgba(230, 200, 120, 0.75);
+            font-size: 12px;
+            letter-spacing: 1.4px;
+            border-left: 2px solid rgba(218, 165, 32, 0.5);
+            padding-left: 14px;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 0 10px 10px 0;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            font-weight: 300;
+        }
+
+        #mystic-motto {
+            position: fixed;
+            top: 7%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            text-align: center;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .motto-text {
+            color: #FFDE9E;
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: 5px;
+            text-shadow: 0 0 22px rgba(255, 215, 0, 0.6);
+            opacity: 0.85;
+            animation: mystic-glow 5s ease-in-out infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes mystic-glow {
+            0%, 100% {
+                opacity: 0.5;
+                transform: scale(0.98);
+                text-shadow: 0 0 8px #ffd966;
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.01);
+                text-shadow: 0 0 26px #ffcc44;
+            }
+        }
+
+        #custom-cursor {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border: 1.8px solid rgba(255, 220, 100, 0.9);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 1000;
+            transition: width 0.15s ease-out, height 0.15s ease-out, border-color 0.25s, box-shadow 0.25s;
+            box-shadow: 0 0 14px rgba(255, 200, 80, 0.55), inset 0 0 6px rgba(255, 215, 0, 0.18);
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.22) 0%, rgba(0, 0, 0, 0) 70%);
+        }
+
+        #custom-cursor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            background: #ffdd77;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffbb33, 0 0 20px #ff9900;
+            transition: all 0.2s;
+        }
+
+        #custom-cursor.active {
+            width: 44px;
+            height: 44px;
+            border-color: #88ffcc;
+            box-shadow: 0 0 34px #00ffaa, 0 0 16px #00cc77, inset 0 0 12px #22ffaa;
+            background: radial-gradient(circle, rgba(0, 255, 170, 0.3) 0%, rgba(0, 0, 0, 0) 70%);
+        }
+
+        #custom-cursor.active::after {
+            background: #aaffee;
+            width: 8px;
+            height: 8px;
+            box-shadow: 0 0 16px #00ffcc, 0 0 30px #00ffaa;
+        }
+
+        #answer-box {
+            position: fixed;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%) translateY(60px);
+            background: rgba(10, 7, 20, 0.96);
+            color: #f2e8cf;
+            padding: 36px 48px;
+            border: 1px solid rgba(218, 165, 32, 0.6);
+            border-radius: 24px;
+            text-align: center;
+            display: none;
+            z-index: 2000;
+            width: 500px;
+            max-width: 92vw;
+            opacity: 0;
+            transition: all 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            box-shadow: 0 0 100px rgba(0, 0, 0, 0.9), 0 0 60px rgba(218, 165, 32, 0.08), inset 0 0 40px rgba(218, 165, 32, 0.06);
+            backdrop-filter: blur(16px);
+            letter-spacing: 0.6px;
+        }
+
+        #answer-box::before {
+            content: '❂';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            color: #daa520;
+            text-shadow: 0 0 14px #ffcc44;
+            animation: mystic-glow 3s ease-in-out infinite;
+        }
+
+        #answer-box.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #ans-title {
+            margin: 0;
+            color: #FFDE8A;
+            font-size: 36px;
+            letter-spacing: 5px;
+            font-weight: 500;
+            text-shadow: 0 0 8px #daa520, 0 0 20px rgba(218, 165, 32, 0.5);
+        }
+
+        #ans-text {
+            font-size: 16px;
+            line-height: 1.85;
+            color: #fef5e0;
+            letter-spacing: 1px;
+        }
+
+        #skeleton-window {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 280px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            border: 1px solid rgba(230, 190, 80, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 215, 0, 0.2) inset;
+            z-index: 95;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .window-header {
+            padding: 10px 14px;
+            background: rgba(15, 12, 28, 0.85);
+            font-size: 11px;
+            color: #FFDC9E;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(218, 165, 32, 0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            font-family: monospace;
+            text-transform: uppercase;
+        }
+
+        .window-header span:first-child {
+            font-weight: 500;
+            font-size: 11px;
+        }
+
+        .window-header span:last-child {
+            font-size: 9px;
+            opacity: 0.7;
+        }
+
+        #hand-canvas {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #04020c;
+            pointer-events: none;
+        }
+
+        @media (max-width: 700px) {
+            #skeleton-window {
+                width: 200px;
+                bottom: 12px;
+                right: 12px;
+            }
+            .motto-text {
+                font-size: 17px;
+                letter-spacing: 2px;
+                white-space: nowrap;
+            }
+            #answer-box {
+                width: 340px;
+                padding: 24px 28px;
+                bottom: 8%;
+            }
+            #ans-title {
+                font-size: 26px;
+            }
+            #custom-cursor {
+                width: 28px;
+                height: 28px;
+            }
+            #custom-cursor.active {
+                width: 34px;
+                height: 34px;
+            }
+            #ui-guide {
+                top: 12px;
+                left: 10px;
+                font-size: 10px;
+                padding-left: 10px;
+                letter-spacing: 0.8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgm" loop preload="auto" src="bgm.mp3"></audio>
+
+    <canvas id="starfield"></canvas>
+
+    <div id="overlay" onclick="startApp()">
+        <p>✧ 触碰宿命之书 ✧</p>
+        <span class="overlay-sub">灵识链接 · 魂印之手将随你而动</span>
+    </div>
+
+    <div id="custom-cursor"></div>
+    <div id="ui-guide">✦ 魂印之手 ✦ 左右横移 · 轮转牌阵<br>✦ 指尖"捏合" · 天启降临 ✦</div>
+    <div id="mystic-motto"><div class="motto-text">命轮隐于指间 · 灵枢映照真言</div></div>
+    <div id="container"></div>
+
+    <div id="answer-box">
+        <h2 id="ans-title">虚缈谕示</h2>
+        <div style="width: 55px; height: 1px; background: rgba(218,165,32,0.7); margin: 15px auto;"></div>
+        <p id="ans-text">命运的低语即将浮现...</p>
+        <p style="font-size: 10px; color:#DEB887; margin-top: 20px; opacity:0.6; letter-spacing: 2px;">✦ 再施捏合 · 归还于寂 ✦</p>
+    </div>
+
+    <div id="skeleton-window">
+        <div class="window-header">
+            <span>🜁 灵枢投影 · 魂印之手</span>
+            <span>XII ARCANA</span>
+        </div>
+        <canvas id="hand-canvas" width="320" height="240" style="width:100%; height:auto; background:#03010a;"></canvas>
+    </div>
+
+    <video id="webcam" style="display: none;" playsinline autoplay muted></video>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+    <script>
+        (function initStarfield() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                stars = [];
+                const count = Math.floor((canvas.width * canvas.height) / 1800);
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 1.6 + 0.3,
+                        twinkle: Math.random() * Math.PI * 2,
+                        twinkleSpeed: Math.random() * 0.015 + 0.004,
+                        alpha: Math.random() * 0.7 + 0.25,
+                    });
+                }
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            function drawStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const s of stars) {
+                    s.twinkle += s.twinkleSpeed;
+                    const alpha = s.alpha + Math.sin(s.twinkle) * 0.25;
+                    const clampedAlpha = Math.max(0.1, Math.min(1, alpha));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${220 + Math.floor(Math.random()*35)},${180 + Math.floor(Math.random()*40)},${100 + Math.floor(Math.random()*60)},${clampedAlpha})`;
+                    ctx.fill();
+                    if (s.r > 1.1 && Math.random() < 0.04) {
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r * 2.5, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255,215,100,${clampedAlpha * 0.15})`;
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(drawStars);
+            }
+            drawStars();
+        })();
+
+        const ANSWERS = [
+            { name: "起源", latin: "ORIGO", text: "幽暗之中，迈步即是新生。道路在你足迹下延展，踏入未知之境。" },
+            { name: "薪火", latin: "FOMES", text: "微弱念头正于暗处燃烧，积蓄力量。让那星火照亮前程。" },
+            { name: "秘语", latin: "SUSURRUS", text: "迷雾中的低语，勿需急切理解。静心聆听，引导之光隐现。" },
+            { name: "润养", latin: "ALIMENTUM", text: "沉默生长已悄然进行，成果尚未显露，但丰饶不日将至。" },
+            { name: "天序", latin: "ORDO", text: "万象看似无序，却静候你的意志。以掌中之力，统御碎片。" },
+            { name: "回响", latin: "ECHO", text: "并非过往遗憾，而是明日预兆。回荡之音为你指向未来。" },
+            { name: "薄暮", latin: "NEBULA", text: "迷雾并非迷失之兆，乃是守护之帷。信任这层神秘轻纱。" },
+            { name: "裂痕", latin: "RIMA", text: "破碎并非终点，而是重塑契机。裂隙之处，新机涌出。" },
+            { name: "星火", latin: "SCINTILLA", text: "微小星火静候时机，它将为你照亮最深暗夜。" },
+            { name: "潮汐", latin: "AESTUS", text: "情感起伏如潮汐，不淹不噬。顺应波浪，便可自在远航。" },
+            { name: "镜渊", latin: "SPECULUM", text: "外界诸相皆为内心投射。所见每一面，皆是自我的倒影。" },
+            { name: "壁障", latin: "FINIS", text: "立下界限，守护灵域。此刻，不再容忍侵扰，圣环已成。" },
+            { name: "命轮", latin: "ROTA", text: "时光之轮持续旋转，每个刹那引你迈向全新可能。" },
+            { name: "寂语", latin: "SILENTIUM", text: "寂静并非空无，而是孕育无尽深意。于静默中汲取智慧。" },
+            { name: "焚炎", latin: "FLAMMA", text: "渴望如烈焰灼烧灵魂，驱动你前行。让火焰成为远征之翼。" },
+            { name: "坠星", latin: "CASUS", text: "坠落并非失败，而是新的启航。放手的刹那，自由降临。" },
+            { name: "光影", latin: "UMBRA", text: "光与影双生共舞，每一片暗影背后，皆是黎明前奏。" },
+            { name: "胚种", latin: "SEMEN", text: "你亲手种下的每一粒希望，必将结成丰收之实。耐心守望。" },
+            { name: "门扉", latin: "PORTA", text: "隐秘之门正缓缓开启，只需勇气迈步，彼端万有。" },
+            { name: "终始", latin: "FINALE", text: "阶段落幕非终结，而是蜕变的序章。伫立新章门槛。" },
+            { name: "永夜", latin: "AETERNUM", text: "浮世变幻万端，唯真实内心与坚毅信念，指引永恒方向。" },
+            { name: "渊谷", latin: "ABYSSUS", text: "深渊回应你的是寂静，请回望己身，循内心声音走出幽谷。" },
+            { name: "罅隙", latin: "FISSURA", text: "每一道裂缝皆藏潜在力量，支离之下孕育新生。" },
+            { name: "迷津", latin: "ERRATUM", text: "你立于歧路之心，然灵魂罗盘早已铺好归途。" }
+        ];
+
+        let scene, camera, renderer, raycaster;
+        let cardMeshes = [], glowRings = [];
+        let state = 'BROWSE', selectedCard = null;
+        let handPos = { x: 0.5, y: 0.5 }, isPinching = false, lastPinch = false;
+        let scrollPos = 0, scrollVel = 0;
+        let transitionTime = 0, animTime = 0;
+        let particleSystem = null, particleBasePositions = null;
+        let handCanvas = null, canvasCtx = null, latestLandmarks = null;
+
+        function createRingTex() {
+            const cvs = document.createElement('canvas');
+            cvs.width = 256; cvs.height = 256;
+            const ctx = cvs.getContext('2d');
+            const grad = ctx.createRadialGradient(128, 128, 30, 128, 128, 128);
+            grad.addColorStop(0, 'rgba(255,215,100,0.4)');
+            grad.addColorStop(0.3, 'rgba(230,180,60,0.2)');
+            grad.addColorStop(0.65, 'rgba(180,120,40,0.05)');
+            grad.addColorStop(1, 'rgba(100,60,20,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 256);
+            ctx.beginPath();
+            ctx.arc(128, 128, 36, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,230,150,0.2)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            return new THREE.CanvasTexture(cvs);
+        }
+
+        function createBackTex() {
+            const cvs = document.createElement('canvas');
+            cvs.width = 512; cvs.height = 800;
+            const ctx = cvs.getContext('2d');
+            const bgGrad = ctx.createLinearGradient(0, 0, 512, 800);
+            bgGrad.addColorStop(0, '#0d0820');
+            bgGrad.addColorStop(0.5, '#100a26');
+            bgGrad.addColorStop(1, '#080418');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 512, 800);
+            ctx.globalAlpha = 0.06;
+            for (let i = 0; i < 300; i++) {
+                ctx.fillStyle = i % 3 === 0 ? '#d4b870' : '#887744';
+                ctx.fillRect(Math.random() * 512, Math.random() * 800, Math.random() * 20 + 2, Math.random() * 1.5 + 0.3);
+            }
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = '#8B7340'; ctx.lineWidth = 16; ctx.strokeRect(18, 18, 476, 764);
+            ctx.strokeStyle = '#C4A45A'; ctx.lineWidth = 4; ctx.strokeRect(28, 28, 456, 744);
+            ctx.strokeStyle = '#6B5528'; ctx.lineWidth = 2; ctx.strokeRect(36, 36, 440, 728);
+            ctx.strokeStyle = '#D4B870'; ctx.lineWidth = 1; ctx.strokeRect(44, 44, 424, 712);
+            const cx = 256, cy = 400;
+            for (let r = 30; r < 150; r += 22) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.strokeStyle = r % 44 === 0 ? 'rgba(218,180,100,0.35)' : 'rgba(180,140,70,0.15)';
+                ctx.lineWidth = r % 44 === 0 ? 2 : 0.8;
+                ctx.stroke();
+            }
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+                const outerR = 105, innerR = 40;
+                const ox = Math.cos(angle) * outerR, oy = Math.sin(angle) * outerR;
+                const ix = Math.cos(angle + Math.PI / 8) * innerR, iy = Math.sin(angle + Math.PI / 8) * innerR;
+                if (i === 0) ctx.moveTo(ox, oy);
+                else ctx.lineTo(ox, oy);
+                ctx.lineTo(ix, iy);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(200,160,70,0.08)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(220,180,90,0.3)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+            ctx.beginPath();
+            ctx.arc(cx, cy, 35, 0, Math.PI * 2);
+            const centerGrad = ctx.createRadialGradient(cx, cy, 5, cx, cy, 35);
+            centerGrad.addColorStop(0, 'rgba(240,200,100,0.5)');
+            centerGrad.addColorStop(1, 'rgba(160,110,40,0)');
+            ctx.fillStyle = centerGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#D4B870'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = '#E7C880'; ctx.font = 'bold 34px "Noto Serif SC", serif'; ctx.textAlign = 'center';
+            ctx.fillText("✧ MYSTIC ✧", cx, cy + 170);
+            ctx.font = '13px "Noto Serif SC", serif'; ctx.fillStyle = '#b89a58';
+            ctx.fillText("FATUM · ARCANA", cx, cy + 200);
+            const corners = [[60, 60], [452, 60], [60, 740], [452, 740]];
+            corners.forEach(([cx2, cy2]) => {
+                ctx.beginPath();
+                ctx.arc(cx2, cy2, 14, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(200,155,70,0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx2, cy2, 4, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(220,180,90,0.4)';
+                ctx.fill();
+            });
+            return new THREE.CanvasTexture(cvs);
+        }
+
+        function createFrontTex(index) {
+            const data = ANSWERS[index];
+            const cvs = document.createElement('canvas');
+            cvs.width = 400; cvs.height = 640;
+            const ctx = cvs.getContext('2d');
+            const paperGrad = ctx.createLinearGradient(0, 0, 400, 640);
+            paperGrad.addColorStop(0, '#fdf8ed'); paperGrad.addColorStop(0.4, '#faf3e0');
+            paperGrad.addColorStop(0.7, '#f5ebd4'); paperGrad.addColorStop(1, '#ede0c6');
+            ctx.fillStyle = paperGrad; ctx.fillRect(0, 0, 400, 640);
+            ctx.globalAlpha = 0.04;
+            for (let i = 0; i < 200; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#8B7355' : '#c4a882';
+                ctx.fillRect(Math.random() * 400, Math.random() * 640, Math.random() * 30 + 3, Math.random() * 2 + 0.3);
+            }
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = '#7c6a3f'; ctx.lineWidth = 10; ctx.strokeRect(14, 14, 372, 612);
+            ctx.strokeStyle = '#b8944a'; ctx.lineWidth = 3; ctx.strokeRect(22, 22, 356, 596);
+            ctx.strokeStyle = '#5c4a28'; ctx.lineWidth = 1.5; ctx.strokeRect(30, 30, 340, 580);
+            ctx.strokeStyle = '#c9a85c'; ctx.lineWidth = 1; ctx.strokeRect(38, 38, 324, 564);
+            ctx.beginPath(); ctx.moveTo(60, 90); ctx.lineTo(340, 90);
+            ctx.strokeStyle = 'rgba(180,140,70,0.5)'; ctx.lineWidth = 1; ctx.stroke();
+            const symbols = ["✧", "✦", "❂", "❉", "✺", "⚝", "⚜", "◈", "◆", "◉", "✵", "⧫", "⟡", "⬡", "✶", "⭑", "✷", "✸", "⚘", "❋", "✿", "❀", "♰", "☯"];
+            ctx.fillStyle = '#2c2418'; ctx.textAlign = 'center'; ctx.font = '90px "Segoe UI Symbol", "Noto Serif SC", serif';
+            ctx.shadowColor = 'rgba(180,140,60,0.2)'; ctx.shadowBlur = 14;
+            ctx.fillText(symbols[index % symbols.length], 200, 260);
+            ctx.shadowBlur = 0;
+            const symGrad = ctx.createRadialGradient(200, 250, 30, 200, 250, 100);
+            ctx.globalCompositeOperation = 'destination-over';
+            symGrad.addColorStop(0, 'rgba(255,220,140,0.1)'); symGrad.addColorStop(1, 'rgba(255,220,140,0)');
+            ctx.fillStyle = symGrad; ctx.fillRect(80, 140, 240, 220);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.beginPath(); ctx.moveTo(60, 400); ctx.lineTo(340, 400);
+            ctx.strokeStyle = 'rgba(180,140,70,0.5)'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = '#1e180d'; ctx.font = 'bold 36px "Noto Serif SC", "Times New Roman", serif'; ctx.textAlign = 'center';
+            ctx.fillText(data.latin, 200, 445);
+            ctx.fillStyle = '#5c3d18'; ctx.font = 'bold 22px "Noto Serif SC", serif';
+            ctx.fillText(data.name, 200, 482);
+            ctx.fillStyle = '#8a6d3b'; ctx.font = '10px monospace'; ctx.globalAlpha = 0.5;
+            ctx.fillText("NO." + (index + 1).toString().padStart(2, '0') + " · ARCANUM · 秘仪", 200, 610);
+            ctx.globalAlpha = 1;
+            [[60, 590], [340, 590]].forEach(([cx3, cy3]) => {
+                ctx.beginPath(); ctx.arc(cx3, cy3, 8, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(180,140,70,0.25)'; ctx.fill();
+                ctx.strokeStyle = 'rgba(160,120,50,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+            });
+            return new THREE.CanvasTexture(cvs);
+        }
+
+        function createParticleTex() {
+            const cvs = document.createElement('canvas');
+            cvs.width = 32; cvs.height = 32;
+            const ctx = cvs.getContext('2d');
+            const grad = ctx.createRadialGradient(16, 16, 1, 16, 16, 16);
+            grad.addColorStop(0, 'rgba(255,230,160,1)'); grad.addColorStop(0.25, 'rgba(255,200,100,0.85)');
+            grad.addColorStop(0.6, 'rgba(255,160,50,0.3)'); grad.addColorStop(1, 'rgba(255,120,20,0)');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 32, 32);
+            return new THREE.CanvasTexture(cvs);
+        }
+
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x030107, 0.04);
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 0.35, 8.5);
+            raycaster = new THREE.Raycaster();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            document.getElementById('container').appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0x2a2218, 0.75));
+            scene.add(new THREE.AmbientLight(0x110d1a, 0.4));
+            const keyLight = new THREE.DirectionalLight(0xffe8b0, 1.3);
+            keyLight.position.set(3, 6, 6); scene.add(keyLight);
+            const rimLight = new THREE.PointLight(0xb89050, 0.8);
+            rimLight.position.set(-2, 1.5, -5); rimLight.distance = 15; scene.add(rimLight);
+            const fillLight = new THREE.PointLight(0x665533, 0.55);
+            fillLight.position.set(1.5, 0.6, 3.5); fillLight.distance = 10; scene.add(fillLight);
+            const topLight = new THREE.PointLight(0xffd899, 0.5);
+            topLight.position.set(0, 5, 2); topLight.distance = 12; scene.add(topLight);
+
+            const backTex = createBackTex();
+            const ringTex = createRingTex();
+            const geo = new THREE.BoxGeometry(1.58, 2.68, 0.1);
+            const ringGeo = new THREE.PlaneGeometry(3.2, 3.2);
+            const edgeMat = new THREE.MeshStandardMaterial({
+                color: 0x5c3d18, emissive: 0x1a0e00, emissiveIntensity: 0.5, roughness: 0.35, metalness: 0.6,
+            });
+
+            for (let i = 0; i < ANSWERS.length; i++) {
+                const frontTex = createFrontTex(i);
+                const mats = [
+                    edgeMat, edgeMat, edgeMat, edgeMat,
+                    new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.28, metalness: 0.06, emissive: 0x0a0600, emissiveIntensity: 0.15 }),
+                    new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.45, metalness: 0.1, emissive: 0x050308, emissiveIntensity: 0.2 }),
+                ];
+                const m = new THREE.Mesh(geo, mats);
+                m.userData = { id: i, floatPhase: Math.random() * Math.PI * 2 };
+                m.renderOrder = 0; // 卡牌最先绘制，在粒子下方
+                cardMeshes.push(m);
+                scene.add(m);
+
+                const ringMat = new THREE.MeshBasicMaterial({
+                    map: ringTex, color: 0xffcc66, transparent: true,
+                    opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false,
+                });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = -Math.PI / 2;
+                ring.renderOrder = 999;
+                ring.material.depthTest = false;
+                glowRings.push(ring);
+                scene.add(ring);
+            }
+
+            // 粒子系统
+            const particleCount = 180;
+            const particleGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            particleBasePositions = new Float32Array(particleCount * 3);
+            const spreadX = 18, spreadY = 5, spreadZ = 8;
+            for (let i = 0; i < particleCount; i++) {
+                const px = (Math.random() - 0.5) * spreadX;
+                const py = (Math.random() - 0.5) * spreadY + 0.5;
+                const pz = (Math.random() - 0.5) * spreadZ - 1;
+                positions[i * 3] = px; positions[i * 3 + 1] = py; positions[i * 3 + 2] = pz;
+                particleBasePositions[i * 3] = px; particleBasePositions[i * 3 + 1] = py; particleBasePositions[i * 3 + 2] = pz;
+            }
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const particleMat = new THREE.PointsMaterial({
+                map: createParticleTex(), color: 0xffdd88, size: 0.28,
+                blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55,
+            });
+            particleSystem = new THREE.Points(particleGeo, particleMat);
+            particleSystem.renderOrder = 998; // 粒子在卡牌之上
+            particleSystem.material.depthTest = false;
+            scene.add(particleSystem);
+
+            // 漂浮微光点
+            const sparkCount = 40;
+            const sparkGeo = new THREE.BufferGeometry();
+            const sparkPositionsArr = new Float32Array(sparkCount * 3);
+            for (let i = 0; i < sparkCount; i++) {
+                sparkPositionsArr[i * 3] = (Math.random() - 0.5) * 20;
+                sparkPositionsArr[i * 3 + 1] = Math.random() * 6 - 1.5;
+                sparkPositionsArr[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2;
+            }
+            sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPositionsArr, 3));
+            const sparkMat = new THREE.PointsMaterial({
+                map: createParticleTex(), color: 0xaaccff, size: 0.12,
+                blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5,
+            });
+            const sparkSystem = new THREE.Points(sparkGeo, sparkMat);
+            sparkSystem.renderOrder = 996;
+            sparkSystem.material.depthTest = false;
+            sparkSystem.name = 'sparkSystem';
+            scene.add(sparkSystem);
+
+            animate();
+        }
+
+        const HAND_CONNECTIONS = [
+            [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
+            [5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],
+            [13,17],[17,18],[18,19],[19,20],[0,17]
+        ];
+
+        function drawVirtualHand(landmarks, ctx, width, height) {
+            if (!ctx || width === 0 || height === 0) return;
+            ctx.clearRect(0, 0, width, height);
+            const grad = ctx.createLinearGradient(0, 0, width, height);
+            grad.addColorStop(0, '#050210'); grad.addColorStop(1, '#0c0820');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = "rgba(255, 220, 150, 0.25)";
+            for (let i = 0; i < 60; i++) {
+                let x = (i * 131 + 17) % width, y = (i * 253 + 41) % height;
+                ctx.beginPath(); ctx.arc(x, y, 0.8 + (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
+            }
+            if (!landmarks || landmarks.length === 0) {
+                ctx.font = "12px 'Noto Serif SC'"; ctx.fillStyle = "#bba97b"; ctx.shadowBlur = 0; ctx.textAlign = "center";
+                ctx.fillText("✧ 伸出灵手 · 形骸显现 ✧", width/2, height - 18);
+                ctx.fillStyle = "#7f6b42"; ctx.fillText("等待魂印链接", width/2, height - 38);
+                return;
+            }
+            ctx.strokeStyle = "#6ec8ff"; ctx.lineWidth = 2; ctx.shadowBlur = 5; ctx.shadowColor = "#00a6ff"; ctx.lineCap = 'round';
+            for (let conn of HAND_CONNECTIONS) {
+                const p1 = landmarks[conn[0]], p2 = landmarks[conn[1]];
+                if (p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x * width, p1.y * height);
+                    ctx.lineTo(p2.x * width, p2.y * height);
+                    ctx.stroke();
+                }
+            }
+            for (let i = 0; i < landmarks.length; i++) {
+                const lm = landmarks[i], cx = lm.x * width, cy = lm.y * height;
+                const isTip = (i === 4 || i === 8 || i === 12 || i === 16 || i === 20);
+                const radius = isTip ? 5 : 3.5;
+                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                const gradNode = ctx.createRadialGradient(cx-2, cy-2, 1, cx, cy, radius);
+                gradNode.addColorStop(0, "#FFEECC"); gradNode.addColorStop(0.5, "#FFCC77"); gradNode.addColorStop(1, "#DD9944");
+                ctx.fillStyle = gradNode; ctx.shadowBlur = isTip ? 10 : 6; ctx.shadowColor = "#ffaa66"; ctx.fill();
+                ctx.beginPath(); ctx.arc(cx, cy, radius * 0.4, 0, Math.PI*2);
+                ctx.fillStyle = "#ffffff"; ctx.shadowBlur = 2; ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function initAI() {
+            const videoElement = document.getElementById('webcam');
+            handCanvas = document.getElementById('hand-canvas');
+            canvasCtx = handCanvas.getContext('2d');
+            function resizeHandCanvas() {
+                const container = document.getElementById('skeleton-window');
+                const rect = container.getBoundingClientRect();
+                const w = Math.max(160, Math.min(450, rect.width - 8));
+                if (handCanvas) { handCanvas.width = w; handCanvas.height = Math.floor(w * 0.75); }
+            }
+            resizeHandCanvas();
+            window.addEventListener('resize', () => setTimeout(resizeHandCanvas, 100));
+            const hands = new Hands({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+            });
+            hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.65, minTrackingConfidence: 0.55 });
+            hands.onResults((results) => {
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    const lm = results.multiHandLandmarks[0];
+                    handPos.x = 1 - lm[8].x; handPos.y = lm[8].y;
+                    const d = Math.hypot(lm[8].x - lm[4].x, lm[8].y - lm[4].y);
+                    isPinching = (d < 0.075 && !lastPinch); lastPinch = d < 0.075;
+                    if (state === 'BROWSE') {
+                        const offset = lm[8].x - 0.5;
+                        if (Math.abs(offset) > 0.11) scrollVel = offset * 0.5; else scrollVel *= 0.82;
+                    }
+                    latestLandmarks = results.multiHandLandmarks[0];
+                } else { scrollVel *= 0.92; latestLandmarks = null; }
+                if (canvasCtx && handCanvas) drawVirtualHand(latestLandmarks, canvasCtx, handCanvas.width, handCanvas.height);
+            });
+            const cameraObj = new Camera(videoElement, {
+                onFrame: async () => { await hands.send({ image: videoElement }); },
+                width: 640, height: 480
+            });
+            cameraObj.start();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            animTime += 0.016;
+            const cursorEl = document.getElementById('custom-cursor');
+            if (cursorEl) {
+                cursorEl.style.left = (handPos.x * window.innerWidth) + 'px';
+                cursorEl.style.top = (handPos.y * window.innerHeight) + 'px';
+            }
+            const ndc = new THREE.Vector2((handPos.x - 0.5) * 2, (0.5 - handPos.y) * 2);
+            raycaster.setFromCamera(ndc, camera);
+            const hits = raycaster.intersectObjects(cardMeshes);
+            if (cursorEl) {
+                if (hits.length > 0 && state === 'BROWSE') cursorEl.classList.add('active');
+                else cursorEl.classList.remove('active');
+            }
+            if (transitionTime > 0) transitionTime--;
+
+            if (state === 'BROWSE') {
+                scrollPos += scrollVel;
+                if (isPinching && hits.length > 0 && transitionTime === 0) {
+                    selectedCard = hits[0].object;
+                    state = 'REVEAL';
+                    transitionTime = 45;
+                    const data = ANSWERS[selectedCard.userData.id];
+                    document.getElementById('ans-title').innerText = data.name;
+                    document.getElementById('ans-text').innerText = data.text;
+                    const box = document.getElementById('answer-box');
+                    box.style.display = 'block';
+                    setTimeout(() => box.classList.add('show'), 30);
+                }
+            } else if (state === 'REVEAL' && selectedCard) {
+                // 选中卡牌更靠后、更小
+                const targetPos = new THREE.Vector3(0, 0.8, 4.5);
+                selectedCard.position.lerp(targetPos, 0.14);
+                selectedCard.rotation.y = THREE.MathUtils.lerp(selectedCard.rotation.y, 0, 0.15);
+                if (isPinching && transitionTime === 0) {
+                    state = 'BROWSE';
+                    selectedCard = null;
+                    transitionTime = 45;
+                    const box = document.getElementById('answer-box');
+                    box.classList.remove('show');
+                    setTimeout(() => { box.style.display = 'none'; }, 550);
+                }
+            }
+
+            const total = ANSWERS.length;
+            cardMeshes.forEach((m, i) => {
+                const ring = glowRings[i];
+                if (m === selectedCard) { ring.visible = false; return; }
+                ring.visible = true;
+                let off = i - scrollPos;
+                while (off < -total/2) off += total;
+                while (off > total/2) off -= total;
+                const arcY = -Math.abs(off) * 0.5;
+                const floatY = Math.sin(animTime * 0.9 + m.userData.floatPhase) * 0.07;
+                m.position.lerp(new THREE.Vector3(off * 1.92, arcY + floatY, -Math.abs(off) * 1.65), 0.16);
+                m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, (off > 0 ? -0.55 : 0.55) + Math.PI, 0.15);
+                ring.position.set(m.position.x, arcY - 1.55, m.position.z);
+                ring.rotation.z += 0.004 + Math.abs(off) * 0.002;
+                ring.material.opacity = THREE.MathUtils.lerp(ring.material.opacity, Math.max(0, 0.12 - Math.abs(off)*0.04), 0.2);
+            });
+
+            if (particleSystem && particleBasePositions) {
+                const posArr = particleSystem.geometry.attributes.position.array;
+                const count = posArr.length / 3;
+                const targetPoint = selectedCard ? selectedCard.position : null;
+                for (let i = 0; i < count; i++) {
+                    const bx = particleBasePositions[i*3], by = particleBasePositions[i*3+1], bz = particleBasePositions[i*3+2];
+                    let gx = bx + Math.sin(animTime*0.4 + i*0.7)*0.8;
+                    let gy = by + Math.cos(animTime*0.35 + i*0.9)*0.6;
+                    let gz = bz + Math.cos(animTime*0.45 + i*0.5)*0.7;
+                    if (targetPoint) {
+                        const f = 0.04;
+                        gx = THREE.MathUtils.lerp(gx, targetPoint.x + Math.sin(animTime*0.4 + i)*0.3, f);
+                        gy = THREE.MathUtils.lerp(gy, targetPoint.y + Math.cos(animTime*0.35 + i)*0.3, f);
+                        gz = THREE.MathUtils.lerp(gz, targetPoint.z + Math.cos(animTime*0.45 + i)*0.3, f);
+                    }
+                    posArr[i*3] = gx; posArr[i*3+1] = gy; posArr[i*3+2] = gz;
+                }
+                particleSystem.geometry.attributes.position.needsUpdate = true;
+                particleSystem.material.opacity = THREE.MathUtils.lerp(particleSystem.material.opacity, targetPoint ? 0.8 : 0.5, 0.15);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function startApp() {
+            const overlay = document.getElementById('overlay');
+            if (overlay) { overlay.style.opacity = '0'; setTimeout(() => { overlay.style.display = 'none'; }, 1100); }
+            const bgm = document.getElementById('bgm');
+            if (bgm) { bgm.volume = 0.36; bgm.play().catch(()=>{}); }
+            setTimeout(() => {
+                if (handCanvas && canvasCtx) {
+                    const w = handCanvas.clientWidth;
+                    if (w > 20) { handCanvas.width = w; handCanvas.height = Math.floor(w * 0.75); drawVirtualHand(null, canvasCtx, handCanvas.width, handCanvas.height); }
+                }
+            }, 150);
+        }
+
+        initThree();
+        initAI();
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
